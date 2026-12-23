@@ -333,6 +333,99 @@
 
   <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-5 min-w-0">
 
+    <!-- Character Snapshot Card (Water-Root / 水根肉乾) -->
+    <section id="char-snapshot-card" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 sm:p-4 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="relative shrink-0 rounded-xl border border-[var(--border)] bg-[var(--background)] overflow-hidden flex items-center justify-center" style="width:76px;height:76px;">
+            <img id="snap-avatar" alt="水根肉乾" width="76" height="76" style="width:76px;height:76px;object-fit:contain;display:block;" />
+          </div>
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/30">我的角色快照</span>
+              <span id="snap-name" class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)]">水根肉乾</span>
+              <span id="snap-lv" class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">Lv.295</span>
+              <span id="snap-cls" class="text-xs text-[var(--muted-foreground)]">阿戴爾</span>
+              <span id="snap-world-guild" class="text-xs text-[var(--muted-foreground)]"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-[var(--muted-foreground)]">
+              <span id="snap-meta-time" class="font-mono"></span>
+              <span id="snap-title-tag" class="hidden sm:inline"></span>
+              <span id="snap-collapsed-cp" class="hidden font-mono font-semibold text-[var(--primary)]"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          <button id="btn-snap-refresh" type="button" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+            🔄 即時刷新快照
+          </button>
+          <button id="btn-snap-apply" type="button" title="同步快照的等級、戰鬥力、傷害%、BOSS%、爆傷%、無視% 到下方計算器（保留原本力/攻細項拆解）" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:border-[var(--primary)] transition-colors cursor-pointer">
+            📥 帶入計算器
+          </button>
+          <button id="btn-snap-key-toggle" type="button" title="設定 / 檢視 NEXON OpenAPI Key（與三人對照頁共用本機儲存）" class="text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            🔑
+          </button>
+          <button id="btn-snap-collapse" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+            收合 ▴
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional inline API key input (shared localStorage with index.html) -->
+      <div id="snap-key-row" class="hidden mt-3 pt-2.5 border-t border-[var(--border)] flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+        <span class="text-[var(--muted-foreground)] shrink-0">NEXON OpenAPI Key（僅存於本機瀏覽器）：</span>
+        <input id="snap-api-key-input" type="password" placeholder="貼上你的 NEXON OpenAPI Key..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-mono text-xs" />
+        <button id="btn-snap-key-save" type="button" class="px-3 py-1.5 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer shrink-0">儲存並刷新</button>
+      </div>
+
+      <div id="snap-status-msg" class="hidden mt-2.5 text-xs px-3 py-1.5 rounded-lg border"></div>
+
+      <!-- Snapshot Stats Grid -->
+      <div id="snap-stats-grid" class="mt-3 pt-3 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--primary)]/40 px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">戰鬥力</div>
+          <div id="snap-st-cp" class="text-sm font-bold font-mono tabular-nums text-[var(--primary)]">—</div>
+          <div id="snap-st-cp-raw" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)] truncate">—</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">STR / DEX</div>
+          <div id="snap-st-str" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+          <div id="snap-st-dex" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">—</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">攻擊力</div>
+          <div id="snap-st-att" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+          <div class="text-[10px] text-[var(--muted-foreground)]">面板表攻</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">BOSS 傷害</div>
+          <div id="snap-st-boss" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+          <div id="snap-st-dmg" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">—</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">爆擊傷害</div>
+          <div id="snap-st-crit" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+          <div class="text-[10px] text-[var(--muted-foreground)]">面板爆傷</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">無視防禦</div>
+          <div id="snap-st-ied" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+          <div class="text-[10px] text-[var(--muted-foreground)]">面板無視</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">最終傷害</div>
+          <div id="snap-st-fd" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+          <div id="snap-st-cd" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">—</div>
+        </div>
+        <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2.5 py-2">
+          <div class="text-[11px] text-[var(--muted-foreground)]">掉寶 / 楓幣</div>
+          <div id="snap-st-drop" class="text-sm font-bold font-mono tabular-nums text-[var(--foreground)]">—</div>
+          <div id="snap-st-meso" class="text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">—</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Header -->
     <header class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1 min-w-0">
@@ -8663,6 +8756,309 @@
     renderProfilesUI();
     syncOptSubtabsUI();
     render();
+
+    // =========================================================================
+    // 6. TOP CHARACTER SNAPSHOT CARD (SHARED WITH INDEX.HTML LOCALSTORAGE)
+    // =========================================================================
+    (function initCharacterSnapshotCard() {
+      const LS_PROFILES = 'tms_3way_profiles_v1';
+      const LS_APIKEY   = 'tms_3way_apikey_v1';
+      const LS_COLLAPSE = 'adele_opt_snap_collapsed_v1';
+      const API_BASE    = 'https://open.api.nexon.com/maplestorytw/v1';
+      const DEFAULT_SNAP = {"name": "水根肉乾", "world": "愛麗西亞", "cls": "阿戴爾", "level": 295, "guild": "小玲瓏世界", "title": "雪吉拉X粉豆", "date": "LIVE (2026-12-13)", "fetchedAt": "2026-12-13 17:23", "stats": {"戰鬥力": "3845450900", "STR": "120396", "DEX": "14320", "攻擊力": "24499", "傷害": "89.00", "BOSS怪物傷害": "651.00", "爆擊傷害": "166.15", "無視防禦率": "98.54", "最終傷害": "231.31", "冷卻時間減少(秒)": "7", "道具掉落率": "63", "楓幣獲得量": "43"}, "image": "https://open.api.nexon.com/static/maplestorytw/character/look/IDFGEAKAFJBFIHADNDIDNJEEGEHBJBLBPNMKLBMBEBHGHBFGJHIOLHOJCACAIDKOPBBBOKMBICCJLIAGFJBLFKEEDDIPNDOIBFOFDKKOEPPDJBDOPFGJJJAIJOEKHOAOCCFPNABLAJBCALCGOAAEJEGCDEAPAJKADGBEHINLCCCIBLFLOGPFLFICDHBBIEEHECHLAKOPALDGIMDKPCLBNDILPADNEAIGDHMMKPADNHLFACMDNHNNCKAFINIBNAFAENHFEGNKHFGHEJEDMOHOAFKEEDELCDOKFLEALLBFJGKABKBAEFMGEDKJLGKMOCGHDMPINIKJFNLODPLFCBGMDHHGNEEKKBJECHANKABGGENDABPKHEBPEDBPMPKAPLNLOBNBANOEDECAMPCEOAACFLIFMGOMOKEHLIGLMFHHCHAPBFOGMBNNIBGJHKHEIMFNNAKPOAGFONNNGKFJDCILADIGFOGEIPMGGAGCGFHIBDHGPABECGHDGPLKOKJFMCPDCDOALINIGFJKMDMJALCEKMNHECMJEOGGJNHCMPMKIGIGMMDLOLPGHNAIGDGCKJNEPMGLOICNJEBBMJJJDGLIMGNAJJDAMHMGBPALLNMMJANIKNDHHCFIGPDMJJOAODDIKPLAKCHDPDHBDFDLDLPPFBCJPIDLNKIOPIJKIIHLEDAGPNDJJOFNBBJOCKJLOOAAIKIMIBKMMCNFLDKDEPEBLONNFIAOMDHLDOGFCJABJCCPNFDFLGFJDDIALAOPBKODDELANMEHDIBIIMGDEEDLGOFNANOGHDCJIAOEPLAOGAJHBDEIDHELGPHODMDEGLKBHGJGIOOOAKDDALADECDDDBNFLLHPKIGHDDANIKJPMCNPHDIKCEPMAKFIIJOLNJDECJDNFDGFLGLNHKBMFKAGIGCBOJMGGNFPJBAKCPGPICKEKDPHOPPIPMIFMLDFNGNOGJPMDBMMCGJKMIOENNDFLJNFIBGMONOFKJGEBIADKDKHINDIAPCFHOAALEEBDMBJ", "imageData": "data:image/png;base64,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"};
+
+      let currentSnap = null;
+      let isRefreshing = false;
+
+      function fmtCpZh(val) {
+        const n = Math.round(Number(val) || 0);
+        if (!n) return '—';
+        const yi = Math.floor(n / 1e8);
+        const wan = Math.floor((n % 1e8) / 1e4);
+        if (yi > 0) return `${yi}億${String(wan).padStart(4, '0').replace(/^0+/, '') || '0'}萬`;
+        return `${wan.toLocaleString()}萬`;
+      }
+
+      function loadSnapshot() {
+        try {
+          const raw = localStorage.getItem(LS_PROFILES);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr) && arr.length > 0) {
+              const hit = arr.find((p) => p && p.name === DEFAULT_SNAP.name) || arr[0];
+              if (hit && hit.stats) {
+                return Object.assign({}, DEFAULT_SNAP, hit, {
+                  imageData: hit.imageData || DEFAULT_SNAP.imageData,
+                  image: hit.image || DEFAULT_SNAP.image,
+                  stats: Object.assign({}, DEFAULT_SNAP.stats, hit.stats || {}),
+                  _fromSharedCache: true,
+                });
+              }
+            }
+          }
+        } catch (e) {}
+        return Object.assign({}, DEFAULT_SNAP, { _fromSharedCache: false });
+      }
+
+      function setStatus(msg, kind) {
+        const el = document.getElementById('snap-status-msg');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); return; }
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        if (kind === 'err') {
+          el.className = 'mt-2.5 text-xs px-3 py-1.5 rounded-lg border border-[var(--warning)]/60 bg-[var(--warning)]/10 text-[var(--warning)]';
+        } else {
+          el.className = 'mt-2.5 text-xs px-3 py-1.5 rounded-lg border border-[var(--success)]/50 bg-[var(--success)]/10 text-[var(--success)]';
+        }
+      }
+
+      function renderSnapshot(snap) {
+        currentSnap = snap;
+        const st = snap.stats || {};
+        const cp = Number(st['戰鬥力'] || 0);
+        const str = Number(st['STR'] || 0);
+        const dex = Number(st['DEX'] || 0);
+        const att = Number(st['攻擊力'] || 0);
+        const boss = Number(st['BOSS怪物傷害'] || 0);
+        const dmg = Number(st['傷害'] || 0);
+        const crit = Number(st['爆擊傷害'] || 0);
+        const ied = Number(st['無視防禦率'] || 0);
+        const fd = Number(st['最終傷害'] || 0);
+        const cd = st['冷卻時間減少(秒)'];
+        const drop = st['道具掉落率'];
+        const meso = st['楓幣獲得量'];
+
+        const imgEl = document.getElementById('snap-avatar');
+        if (imgEl) {
+          imgEl.onerror = function() {
+            if (snap.imageData && this.src !== snap.imageData) {
+              this.src = snap.imageData;
+            } else if (snap.image && this.src !== snap.image) {
+              this.src = snap.image;
+            }
+          };
+          imgEl.src = snap.imageData || snap.image || '';
+          imgEl.alt = snap.name || '角色頭像';
+        }
+
+        const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        setTxt('snap-name', snap.name || '水根肉乾');
+        setTxt('snap-lv', `Lv.${snap.level || 295}`);
+        setTxt('snap-cls', snap.cls || '阿戴爾');
+        setTxt('snap-world-guild', [snap.world, snap.guild ? `公會：${snap.guild}` : ''].filter(Boolean).join(' ・ '));
+        const srcTag = snap._fromSharedCache ? '（與三人對照頁同步）' : '（內建基準快照）';
+        setTxt('snap-meta-time', `快照：${snap.date || 'LIVE'}${snap.fetchedAt ? ' ・ ' + snap.fetchedAt : ''} ${srcTag}`);
+        setTxt('snap-title-tag', snap.title ? `稱號：${snap.title}` : '');
+        setTxt('snap-collapsed-cp', `戰鬥力 ${fmtCpZh(cp)} ・ B傷 ${boss}% ・ 爆傷 ${crit}% ・ 無視 ${ied}%`);
+
+        setTxt('snap-st-cp', fmtCpZh(cp));
+        setTxt('snap-st-cp-raw', cp ? cp.toLocaleString() : '—');
+        setTxt('snap-st-str', str ? str.toLocaleString() : '—');
+        setTxt('snap-st-dex', dex ? `DEX ${dex.toLocaleString()}` : '—');
+        setTxt('snap-st-att', att ? att.toLocaleString() : '—');
+        setTxt('snap-st-boss', boss ? `${boss.toFixed(boss % 1 ? 2 : 0)}%` : '—');
+        setTxt('snap-st-dmg', `總傷 ${dmg ? dmg.toFixed(dmg % 1 ? 2 : 0) : '0'}%`);
+        setTxt('snap-st-crit', crit ? `${crit.toFixed(2)}%` : '—');
+        setTxt('snap-st-ied', ied ? `${ied.toFixed(2)}%` : '—');
+        setTxt('snap-st-fd', fd ? `${fd.toFixed(2)}%` : '—');
+        setTxt('snap-st-cd', cd !== undefined && cd !== '' ? `減CD -${cd}秒` : '—');
+        setTxt('snap-st-drop', drop !== undefined && drop !== '' ? `掉寶 ${drop}%` : '—');
+        setTxt('snap-st-meso', meso !== undefined && meso !== '' ? `楓幣 ${meso}%` : '—');
+      }
+
+      function applyCollapseUI(collapsed) {
+        const grid = document.getElementById('snap-stats-grid');
+        const btn = document.getElementById('btn-snap-collapse');
+        const mini = document.getElementById('snap-collapsed-cp');
+        if (grid) grid.classList.toggle('hidden', collapsed);
+        if (mini) mini.classList.toggle('hidden', !collapsed);
+        if (btn) btn.textContent = collapsed ? '展開 ▾' : '收合 ▴';
+      }
+
+      async function apiGet(apiKey, path, params) {
+        const qs = new URLSearchParams(params || {}).toString();
+        const url = `${API_BASE}${path}${qs ? '?' + qs : ''}`;
+        const resp = await fetch(url, { headers: { 'x-nxopen-api-key': apiKey } });
+        if (!resp.ok) {
+          let detail = `HTTP ${resp.status}`;
+          try {
+            const j = await resp.json();
+            if (j && j.error && j.error.message) detail = `${j.error.name || resp.status}: ${j.error.message}`;
+          } catch (_) {}
+          throw new Error(detail);
+        }
+        return resp.json();
+      }
+
+      async function refreshLiveSnapshot(overrideKey) {
+        if (isRefreshing) return;
+        let apiKey = (overrideKey || '').trim();
+        if (!apiKey) {
+          try { apiKey = (localStorage.getItem(LS_APIKEY) || '').trim(); } catch (e) {}
+        }
+        if (!apiKey) {
+          const row = document.getElementById('snap-key-row');
+          if (row) row.classList.remove('hidden');
+          const inp = document.getElementById('snap-api-key-input');
+          if (inp) inp.focus();
+          setStatus('尚未設定 NEXON OpenAPI Key：請在上方貼上一次（會與三人對照頁共用本機儲存，絕不上傳）。', 'err');
+          return;
+        }
+        try { localStorage.setItem(LS_APIKEY, apiKey); } catch (e) {}
+
+        isRefreshing = true;
+        const btn = document.getElementById('btn-snap-refresh');
+        const origLabel = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ 刷新中...'; btn.classList.add('opacity-60'); }
+        setStatus('');
+
+        try {
+          const charName = (currentSnap && currentSnap.name) || DEFAULT_SNAP.name;
+          const idRes = await apiGet(apiKey, '/id', { character_name: charName });
+          const ocid = idRes.ocid;
+          const [basic, statRes] = await Promise.all([
+            apiGet(apiKey, '/character/basic', { ocid }),
+            apiGet(apiKey, '/character/stat', { ocid }),
+          ]);
+
+          const statMap = Object.assign({}, (currentSnap && currentSnap.stats) || {});
+          (statRes.final_stat || []).forEach((s) => {
+            if (s && s.stat_name) statMap[s.stat_name] = s.stat_value;
+          });
+
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          const twDate = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+          const fetchedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+          let imageData = (currentSnap && currentSnap.imageData) || DEFAULT_SNAP.imageData;
+          const imgUrl = basic.character_image || (currentSnap && currentSnap.image) || '';
+          if (imgUrl) {
+            try {
+              const r = await fetch(imgUrl);
+              if (r.ok) {
+                const blob = await r.blob();
+                const dataUrl = await new Promise((resolve) => {
+                  const fr = new FileReader();
+                  fr.onloadend = () => resolve(typeof fr.result === 'string' ? fr.result : '');
+                  fr.onerror = () => resolve('');
+                  fr.readAsDataURL(blob);
+                });
+                if (dataUrl) imageData = dataUrl;
+              }
+            } catch (_) {}
+          }
+
+          const updated = Object.assign({}, currentSnap || DEFAULT_SNAP, {
+            name: basic.character_name || charName,
+            world: basic.world_name || DEFAULT_SNAP.world,
+            cls: basic.character_class || DEFAULT_SNAP.cls,
+            level: Number(basic.character_level || DEFAULT_SNAP.level),
+            guild: basic.character_guild_name || '',
+            image: imgUrl,
+            imageData,
+            date: `LIVE (${twDate})`,
+            fetchedAt,
+            stats: statMap,
+            _fromSharedCache: true,
+          });
+
+          // Merge back into shared tms_3way_profiles_v1 if present so index.html stays in sync
+          try {
+            const raw = localStorage.getItem(LS_PROFILES);
+            if (raw) {
+              const arr = JSON.parse(raw);
+              if (Array.isArray(arr) && arr.length > 0) {
+                const idx = arr.findIndex((p) => p && p.name === updated.name);
+                const targetIdx = idx >= 0 ? idx : 0;
+                arr[targetIdx] = Object.assign({}, arr[targetIdx], {
+                  name: updated.name,
+                  world: updated.world,
+                  cls: updated.cls,
+                  level: updated.level,
+                  guild: updated.guild,
+                  image: updated.image,
+                  imageData: updated.imageData,
+                  date: updated.date,
+                  fetchedAt: updated.fetchedAt,
+                  stats: Object.assign({}, arr[targetIdx].stats || {}, updated.stats),
+                });
+                localStorage.setItem(LS_PROFILES, JSON.stringify(arr));
+              }
+            }
+          } catch (_) {}
+
+          renderSnapshot(updated);
+          const row = document.getElementById('snap-key-row');
+          if (row) row.classList.add('hidden');
+          setStatus(`✅ 已即時刷新「${updated.name}」最新快照（${fetchedAt}），戰鬥力 ${fmtCpZh(statMap['戰鬥力'])}！`, 'ok');
+        } catch (err) {
+          setStatus(`刷新失敗：${err.message}`, 'err');
+        } finally {
+          isRefreshing = false;
+          if (btn) { btn.disabled = false; btn.textContent = origLabel || '🔄 即時刷新快照'; btn.classList.remove('opacity-60'); }
+        }
+      }
+
+      document.getElementById('btn-snap-refresh')?.addEventListener('click', () => refreshLiveSnapshot());
+
+      document.getElementById('btn-snap-key-toggle')?.addEventListener('click', () => {
+        const row = document.getElementById('snap-key-row');
+        if (!row) return;
+        row.classList.toggle('hidden');
+        if (!row.classList.contains('hidden')) {
+          const inp = document.getElementById('snap-api-key-input');
+          try { if (inp) inp.value = localStorage.getItem(LS_APIKEY) || ''; } catch (e) {}
+          if (inp) inp.focus();
+        }
+      });
+
+      document.getElementById('btn-snap-key-save')?.addEventListener('click', () => {
+        const inp = document.getElementById('snap-api-key-input');
+        const val = inp ? inp.value.trim() : '';
+        if (!val) { setStatus('請先貼上有效的 NEXON OpenAPI Key。', 'err'); return; }
+        refreshLiveSnapshot(val);
+      });
+
+      document.getElementById('btn-snap-collapse')?.addEventListener('click', () => {
+        const grid = document.getElementById('snap-stats-grid');
+        const next = grid ? !grid.classList.contains('hidden') : false;
+        try { localStorage.setItem(LS_COLLAPSE, next ? '1' : '0'); } catch (e) {}
+        applyCollapseUI(next);
+      });
+
+      document.getElementById('btn-snap-apply')?.addEventListener('click', () => {
+        if (!currentSnap || !currentSnap.stats) return;
+        const st = currentSnap.stats;
+        const cp = Number(st['戰鬥力'] || 0);
+        const dmg = Number(st['傷害']);
+        const boss = Number(st['BOSS怪物傷害']);
+        const crit = Number(st['爆擊傷害']);
+        const ied = Number(st['無視防禦率']);
+        const lv = Number(currentSnap.level || 0);
+
+        if (lv > 0) state.level = lv;
+        if (cp > 0) {
+          if (!state.combatPower) state.combatPower = { currentCp: cp, skillDeduct: Object.assign({}, Engine.DEFAULT_CP_SKILL_DEDUCT) };
+          else state.combatPower.currentCp = cp;
+        }
+        if (Number.isFinite(dmg))  state.panel.dmgPct  = dmg;
+        if (Number.isFinite(boss)) state.panel.bossPct = boss;
+        if (Number.isFinite(crit)) state.panel.critDmg = crit;
+        if (Number.isFinite(ied))  state.panel.iedPct  = ied;
+
+        saveState();
+        syncInputsFromState();
+        render();
+        setStatus(`✅ 已將快照的 等級(Lv.${state.level})、戰鬥力(${fmtCpZh(cp)})、總傷(${state.panel.dmgPct}%)、B傷(${state.panel.bossPct}%)、爆傷(${state.panel.critDmg}%)、無視(${state.panel.iedPct}%) 帶入計算器（已保留你的 STR / 物攻細項拆解）。`, 'ok');
+      });
+
+      renderSnapshot(loadSnapshot());
+      let initCollapsed = false;
+      try { initCollapsed = localStorage.getItem(LS_COLLAPSE) === '1'; } catch (e) {}
+      applyCollapseUI(initCollapsed);
+    })();
   </script>
 </body>
 </html>
