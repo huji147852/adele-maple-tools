@@ -426,53 +426,44 @@
       </div>
     </section>
 
-    <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
-      <div class="space-y-1 min-w-0">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-medium px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">TMS 阿戴爾專用</span>
-          <span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--card)] text-[var(--muted-foreground)] border border-[var(--border)]">TMS V284 OVERDRIVE（實戰加權・靈魂鬥志・命運二階・被動+4）</span>
-          <span class="text-xs text-[var(--muted-foreground)] font-mono">v1.7</span>
-        </div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
-          阿戴爾強度最佳化 ＆ 乘區效益計算器
-        </h1>
-        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
-          直接填入城鎮「未喝藥水」的能力值面板（可含目前極限、戰地、HEXA、傳授），系統自動分辨哪些進面板／哪些不進面板，精準告訴你該怎麼改動以及改完會強多少 % FD。
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="btn-save-now" type="button" class="text-xs font-medium px-3 py-1.5 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
-          儲存目前設定
-        </button>
-        <button id="btn-open-profiles" type="button" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
-          設定檔管理 (<span id="profile-count-badge">1</span>)
-        </button>
-        <button id="btn-preset-endgame" type="button" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
-          載入我的 295 等預設
-        </button>
-        <button id="btn-preset-midgame" type="button" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
-          載入 275 等範例
-        </button>
-        <button id="btn-export-json" type="button" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
-          匯出 JSON
-        </button>
-        <button id="btn-import-json" type="button" class="text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--accent)] transition-colors cursor-pointer">
-          匯入
-        </button>
-      </div>
-    </header>
-
-    <!-- Quick Saved Profiles Bar -->
-    <section id="saved-profiles-bar" class="rounded-xl bg-[var(--card)] border border-[var(--border)] px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <!-- Compact Profiles & Actions Toolbar -->
+    <section id="saved-profiles-bar" class="rounded-xl bg-[var(--card)] border border-[var(--border)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-        <span class="font-medium text-[var(--foreground)] shrink-0">已儲存設定：</span>
+        <span class="font-medium text-[var(--muted-foreground)] shrink-0">設定檔：</span>
         <div id="saved-profiles-pills" class="flex flex-wrap items-center gap-1.5"></div>
         <button id="btn-quick-save-as" type="button" class="text-xs px-2 py-0.5 rounded border border-dashed border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">
-          ＋ 另存新檔
+          ＋ 另存
         </button>
+        <span id="save-toast" class="font-mono text-[11px] text-[var(--success)] ml-1 shrink-0">已儲存</span>
       </div>
-      <span id="save-toast" class="font-mono text-[var(--success)] shrink-0">已儲存目前設定</span>
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+        <button id="btn-save-now" type="button" class="text-xs font-medium px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+          儲存
+        </button>
+        <button id="btn-open-profiles" type="button" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 transition-opacity cursor-pointer">
+          管理 (<span id="profile-count-badge">1</span>)
+        </button>
+        <details id="opt-more-menu" class="relative">
+          <summary class="list-none select-none text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer">
+            ⋯ 更多
+          </summary>
+          <div class="absolute right-0 mt-1.5 w-44 rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-lg p-1.5 z-20 flex flex-col gap-1">
+            <button id="btn-preset-endgame" type="button" onclick="this.closest('details').open=false" class="w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-[var(--accent)] text-[var(--foreground)] cursor-pointer">
+              載入我的 295 等預設
+            </button>
+            <button id="btn-preset-midgame" type="button" onclick="this.closest('details').open=false" class="w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-[var(--accent)] text-[var(--foreground)] cursor-pointer">
+              載入 275 等範例
+            </button>
+            <div class="my-0.5 border-t border-[var(--border)]"></div>
+            <button id="btn-export-json" type="button" onclick="this.closest('details').open=false" class="w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-[var(--accent)] text-[var(--foreground)] cursor-pointer">
+              匯出 JSON
+            </button>
+            <button id="btn-import-json" type="button" onclick="this.closest('details').open=false" class="w-full text-left text-xs px-2.5 py-1.5 rounded hover:bg-[var(--accent)] text-[var(--foreground)] cursor-pointer">
+              匯入 JSON
+            </button>
+          </div>
+        </details>
+      </div>
     </section>
 
     <!-- Validation Warning Banner -->
