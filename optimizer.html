@@ -499,15 +499,15 @@
 
       <div class="kpi-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between gap-1.5 text-xs text-[var(--muted-foreground)]">
-          <span class="font-medium">傳授 Lv.3 ＋ 超技能 5 點增傷</span>
-          <span id="kpi-save-status" class="text-xs text-[var(--muted-foreground)]">已自動暫存</span>
+          <span class="font-medium text-[var(--foreground)]">預估戰鬥力變化</span>
+          <span id="kpi-cp-pct-badge" class="font-mono text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">+0.00%</span>
         </div>
         <div class="flex items-baseline gap-2 flex-wrap">
-          <span id="kpi-joint-gain" class="text-2xl font-bold font-mono tabular-nums text-[var(--chart-2)]">+0.00%</span>
-          <span class="text-xs text-[var(--muted-foreground)]">合計等效終傷</span>
+          <span id="kpi-cp-delta" class="text-2xl font-bold font-mono tabular-nums text-[var(--foreground)]">+0</span>
+          <span id="kpi-cp-after" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">改後 —</span>
         </div>
-        <div id="kpi-pts-sub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
-          極限點數：0 / 0 點可用
+        <div id="kpi-cp-sub" class="text-xs text-[var(--muted-foreground)] font-mono tabular-nums">
+          目前 — → 改後 —（極限・戰地・HEXA）
         </div>
       </div>
     </section>
@@ -5967,7 +5967,8 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        document.getElementById('kpi-save-status').textContent = `已自動暫存 ${fmtTime()}`;
+        const saveEl = document.getElementById('save-toast');
+        if (saveEl) saveEl.textContent = `已自動暫存 ${fmtTime()}`;
       } catch (_) {}
     }
 
@@ -7919,9 +7920,28 @@
       document.getElementById('kpi-ied-mult').textContent = fmtPct(optEval.iedVal * 100, 2);
       document.getElementById('kpi-ied-sub').textContent  = `改動前有效無視 ${fmtPct(cEv.effectiveIed * 100, 2)} → 改後 ${fmtPct(oEv.effectiveIed * 100, 2)}`;
 
-      const jointMult = (1 + linkOpt.lv3GainFdPct / 100) * (1 + hpOpt.totalFdPct / 100);
-      document.getElementById('kpi-joint-gain').textContent = fmtSignedPct((jointMult - 1) * 100, 2);
-      document.getElementById('kpi-pts-sub').textContent    = `傳授 Lv.3 (+${linkOpt.lv3GainFdPct.toFixed(2)}%)・超技能 5 點 (+${hpOpt.totalFdPct.toFixed(2)}%)・極限 ${opt.cost}/${availPts} 點`;
+      const kpiCpDeltaEl = document.getElementById('kpi-cp-delta');
+      const kpiCpAfterEl = document.getElementById('kpi-cp-after');
+      const kpiCpPctEl   = document.getElementById('kpi-cp-pct-badge');
+      const kpiCpSubEl   = document.getElementById('kpi-cp-sub');
+      if (cpAnchor.curCp > 0) {
+        const cpCls = fullCpRes.pct > 0.005
+          ? 'text-[var(--success)]'
+          : (fullCpRes.pct < -0.005 ? 'text-[var(--warning)]' : 'text-[var(--foreground)]');
+        kpiCpDeltaEl.textContent = fmtCpDelta(fullCpRes.deltaCp);
+        kpiCpDeltaEl.className = `text-2xl font-bold font-mono tabular-nums ${cpCls}`;
+        kpiCpAfterEl.textContent = `改後 ${fmtCpCompact(fullCpRes.newCp)}`;
+        kpiCpPctEl.textContent = fmtSignedPct(fullCpRes.pct, 2);
+        kpiCpPctEl.className = `font-mono text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] border border-[var(--border)] ${cpCls}`;
+        kpiCpSubEl.textContent = `目前 ${fmtCpCompact(cpAnchor.curCp)} → 改後 ${fmtCpCompact(fullCpRes.newCp)}（極限・戰地・HEXA）`;
+      } else {
+        kpiCpDeltaEl.textContent = '未輸入戰力';
+        kpiCpDeltaEl.className = 'text-2xl font-bold font-mono tabular-nums text-[var(--muted-foreground)]';
+        kpiCpAfterEl.textContent = '';
+        kpiCpPctEl.textContent = '—';
+        kpiCpPctEl.className = 'font-mono text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]';
+        kpiCpSubEl.textContent = '左側填入目前戰鬥力即可即時試算改動前後戰力';
+      }
 
       // 1A. Optimizer Table (6 columns: Stat, Current Lv, Optimal Lv, Diff, Cost, Manual Sim Lv)
       const tbody = document.getElementById('opt-table-body');
