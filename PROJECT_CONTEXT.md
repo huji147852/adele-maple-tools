@@ -80,3 +80,23 @@
   1. 屬性淨差異（含主屬吃 %、每 9 級加力吃 %、星火 B 傷／全屬 %、物攻差異）
   2. 村莊戰鬥力（CP）預估增減（以 38.45 億為基準）
   3. 實戰打王等效終傷（%FD）增減與性價比建議。
+{
+  "name": "新楓之谷 TMS 機體工具",
+  "short_name": "楓谷機體",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
