@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新楓之谷 TMS 三人機體即時對照儀表板</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .tab-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-btn[data-active="false"] {
+      background: var(--card);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .pill-btn[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .pill-btn[data-active="false"] {
+      background: var(--background);
+      color: var(--muted-foreground);
+      border-color: var(--border);
+    }
+    .bar-track {
+      background: var(--secondary);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20192%20192%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%231d4ed8%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%237c3aed%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22192%22%20height%3D%22192%22%20rx%3D%2240%22%20fill%3D%22url%28%23g%29%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M96%2034%20L112%2072%20L152%2064%20L126%2098%20L156%20122%20L114%20124%20L104%20156%20L96%20132%20L88%20156%20L78%20124%20L36%20122%20L66%2098%20L40%2064%20L80%2072%20Z%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.95%22%2F%3E%0A%3C%2Fsvg%3E" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="楓谷機體工具" />
+  <meta name="theme-color" content="#0f172a" />
+  <style id="standalone-theme">
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --accent: #eff6ff;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #ea580c;
+      --chart-3: #9333ea;
+      --chart-4: #0891b2;
+      --chart-5: #475569;
+      --chart-6: #16a34a;
+    }
+    html.dark {
+      --background: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --accent: #172554;
+      --link: #60a5fa;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #fb923c;
+      --chart-3: #c084fc;
+      --chart-4: #22d3ee;
+      --chart-5: #94a3b8;
+      --chart-6: #4ade80;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  </style>
+  <script>
+    (function() {
+      var saved = null;
+      try { saved = localStorage.getItem('tms_site_theme'); } catch(e) {}
+      var dark = saved ? (saved === 'dark') : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+      window.__toggleSiteTheme = function() {
+        var isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('tms_site_theme', isDark ? 'dark' : 'light'); } catch(e) {}
+        var btn = document.getElementById('btn-site-theme');
+        if (btn) btn.textContent = isDark ? '☀️ 亮色' : '🌙 深色';
+      };
+    })();
+  </script>
+
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <nav class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <a href="index.html" class="text-xs font-semibold px-3 py-1.5 rounded-lg border bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] no-underline">⚔️ 三人即時對照</a>
+        <a href="optimizer.html" class="text-xs font-semibold px-3 py-1.5 rounded-lg border bg-[var(--background)] text-[var(--muted-foreground)] border-[var(--border)] hover:text-[var(--foreground)] no-underline">🧮 阿戴爾最佳化計算器</a>
+      </div>
+      <button id="btn-site-theme" type="button" onclick="window.__toggleSiteTheme()" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer shrink-0">🌙 深色</button>
+    </div>
+  </nav>
+  <script>
+    (function(){
+      var b = document.getElementById('btn-site-theme');
+      if (b) b.textContent = document.documentElement.classList.contains('dark') ? '☀️ 亮色' : '🌙 深色';
+    })();
+  </script>
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header & One-Click Live Refresh Control Center -->
+    <header class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-[var(--foreground)]">新楓之谷 TMS 三人機體即時對照儀表板</h1>
+            <span class="text-xs font-mono px-2 py-0.5 rounded-full border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)]">NEXON OpenAPI 直連</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            支援一鍵從台服官方 API 更新三人最新機體，自動掃描近 7 天最高打王裝（避開練功掉寶裝），同步計算 380 防王實戰終傷差與 27 部位逐件差距。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span id="lbl-last-sync" class="text-xs font-mono text-[var(--muted-foreground)]">預載快照：2026-12-13</span>
+          <button id="btn-export-json" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 cursor-pointer">匯出備份</button>
+          <label class="text-xs px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 cursor-pointer">
+            匯入備份
+            <input id="in-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Character Names + API Key + Mode Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 pt-2 border-t border-[var(--border)]">
+        <!-- 3 Character Name Inputs -->
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--chart-1)] flex items-center justify-between">
+              <span>角色 1（我方基準）</span>
+              <button data-refresh-idx="0" type="button" class="btn-single-refresh text-xs text-[var(--link)] hover:underline cursor-pointer">↻ 單獨更新</button>
+            </span>
+            <input id="in-name-0" type="text" value="水根肉乾" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--chart-2)] flex items-center justify-between">
+              <span>角色 2（對照組 A）</span>
+              <button data-refresh-idx="1" type="button" class="btn-single-refresh text-xs text-[var(--link)] hover:underline cursor-pointer">↻ 單獨更新</button>
+            </span>
+            <input id="in-name-1" type="text" value="四季波波z" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs font-medium text-[var(--chart-3)] flex items-center justify-between">
+              <span>角色 3（對照組 B）</span>
+              <button data-refresh-idx="2" type="button" class="btn-single-refresh text-xs text-[var(--link)] hover:underline cursor-pointer">↻ 單獨更新</button>
+            </span>
+            <input id="in-name-2" type="text" value="丁云朵" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </label>
+        </div>
+
+        <!-- API Key & Refresh Action -->
+        <div class="lg:col-span-6 flex flex-col sm:flex-row items-stretch sm:items-end gap-2">
+          <div class="flex-1 space-y-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-[var(--muted-foreground)]">NEXON OpenAPI Key（僅存在本機瀏覽器）</span>
+              <button id="btn-toggle-key" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer shrink-0">顯示</button>
+            </div>
+            <input id="in-api-key" type="password" placeholder="貼上你的 test_... 或 live_... API Key" autocomplete="off" class="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5 text-xs font-mono text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+          <div class="flex items-end gap-2 shrink-0">
+            <label class="space-y-1">
+              <span class="block text-xs text-[var(--muted-foreground)]">抓取模式</span>
+              <select id="sel-fetch-mode" class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+                <option value="auto7d" selected>近7天最高打王裝</option>
+                <option value="live">即時 LIVE 快照</option>
+              </select>
+            </label>
+            <button id="btn-refresh-all" type="button" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 cursor-pointer whitespace-nowrap">
+              ⚡ 一鍵即時更新
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress / Status Banner -->
+      <div id="sync-status-bar" class="hidden rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span id="sync-status-text" class="font-medium text-[var(--foreground)]">準備查詢中...</span>
+          <span id="sync-status-pct" class="font-mono tabular-nums text-[var(--muted-foreground)]">0%</span>
+        </div>
+        <div class="w-full h-1.5 rounded-full bar-track overflow-hidden">
+          <div id="sync-progress-fill" class="h-full bg-[var(--primary)] transition-all duration-200" style="width: 0%"></div>
+        </div>
+      </div>
+      <div id="sync-error-box" class="hidden rounded-lg border border-[var(--error)] bg-[var(--background)] px-3 py-2 text-xs text-[var(--error)] space-y-1"></div>
+    </header>
+
+    <!-- 3 Hero Character Cards -->
+    <section id="hero-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3"></section>
+
+    <!-- Main Navigation Tabs + Combat Alignment Controls -->
+    <section class="rounded-xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 border-b border-[var(--border)]">
+        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
+          <button data-tab="overview" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer" data-active="true">1. 總覽 ＆ 實戰終傷模擬</button>
+          <button data-tab="gear" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer" data-active="false">2. 27 部位裝備逐件比對</button>
+          <button data-tab="systems" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer" data-active="false">3. 萌獸・HEXA・傳授・戰地</button>
+          <button data-tab="upgrades" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer" data-active="false">4. 高 CP 值追趕清單</button>
+          <button data-tab="history" class="tab-btn text-xs font-semibold px-3 py-1.5 rounded-lg border cursor-pointer" data-active="false">5. 歷史成長紀錄</button>
+        </div>
+
+        <!-- Global Simulation Toggles -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+            <span>王防</span>
+            <select id="sel-boss-pdr" class="rounded border border-[var(--border)] bg-[var(--background)] px-1.5 py-1 text-xs font-mono text-[var(--foreground)]">
+              <option value="380" selected>380% 防</option>
+              <option value="300">300% 防</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+            <input id="chk-guild-ied" type="checkbox" class="accent-[var(--primary)]" />
+            <span>貴族無視 +30%</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="自動幫快照裡忘記切回力攻戰地、或有已插但未開啟羈絆格的角色補上其滿狀態數值">
+            <input id="chk-fair-mode" type="checkbox" checked class="accent-[var(--primary)]" />
+            <span>公平對齊（戰地切正）</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="把已插在羈絆欄但當下過期/關閉的格子也視為開啟">
+            <input id="chk-all-bonds" type="checkbox" class="accent-[var(--primary)]" />
+            <span>已插羈絆格全開</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab Panels -->
+      <div class="p-3 sm:p-4">
+        <div id="panel-overview" class="space-y-4"></div>
+        <div id="panel-gear" class="hidden space-y-3"></div>
+        <div id="panel-systems" class="hidden space-y-4"></div>
+        <div id="panel-upgrades" class="hidden space-y-3"></div>
+        <div id="panel-history" class="hidden space-y-3"></div>
+      </div>
+    </section>
+
+    <footer class="text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2 pb-4">
+      <span>資料來源：NEXON OpenAPI（新楓之谷台灣 TMS）・所有 API Key 與快照僅存於你的本機瀏覽器 localStorage。</span>
+      <button id="btn-reset-seed" type="button" class="text-xs text-[var(--link)] hover:underline cursor-pointer">還原為 2026-12-13 預設三人快照</button>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PRE-LOADED COMPACT SNAPSHOTS (水根肉乾, 四季波波z, 丁云朵 — 2026-12-13)
+    // =========================================================================
+    const SEED_PROFILES = [{"name":"水根肉乾","world":"愛麗西亞","cls":"阿戴爾","level":295,"guild":"小玲瓏世界","date":"LIVE (2026-12-13)","fetchedAt":"2026-12-13 17:23","stats":{"戰鬥力":"3845450900","STR":"120396","DEX":"14320","攻擊力":"24499","傷害":"89.00","BOSS怪物傷害":"651.00","爆擊傷害":"166.15","無視防禦率":"98.54","最終傷害":"231.31","冷卻時間減少(秒)":"7","道具掉落率":"63","楓幣獲得量":"43"},"title":"雪吉拉X粉豆","items":[{"slot":"帽子","name":"永恆劍士頭盔","sf":25,"att":358,"baseAtt":10,"sfAtt":195,"etcAtt":153,"str":392,"dex":308,"addStr":119,"p1":["技能冷卻時間 -2秒","技能冷卻時間 -2秒","技能冷卻時間 -2秒"],"p2":["技能冷卻時間 -1秒","全屬性 +6%","STR +7%"]},{"slot":"臉飾","name":"口紅控制器標誌","sf":25,"att":257,"baseAtt":10,"sfAtt":155,"etcAtt":92,"str":183,"dex":141,"addStr":42,"addAll":3,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","全屬性 +5%","全屬性 +5%"]},{"slot":"眼飾","name":"附有魔力的眼罩","sf":25,"att":222,"baseAtt":3,"sfAtt":155,"etcAtt":64,"str":188,"dex":163,"addStr":42,"addAll":3,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["STR +8%","全屬性 +5%","STR +18"]},{"slot":"耳環","name":"指揮官力量耳環","sf":25,"att":296,"baseAtt":5,"sfAtt":175,"etcAtt":116,"str":221,"dex":188,"addStr":69,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["STR +8%","全屬性 +5%","STR +18"]},{"slot":"上衣","name":"永恆劍士鎧甲","sf":25,"att":309,"baseAtt":6,"sfAtt":195,"etcAtt":108,"str":309,"dex":261,"addStr":76,"addAll":4,"p1":["STR +13%","全屬性 +10%","STR +13%"],"p2":["STR +9%","全屬性 +6%","STR +7%"]},{"slot":"褲/裙","name":"永恆劍士褲","sf":25,"att":309,"baseAtt":6,"sfAtt":195,"etcAtt":108,"str":311,"dex":233,"addStr":78,"addAll":1,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["STR +9%","物理攻擊力 +15","全屬性 +6%"]},{"slot":"鞋子","name":"永恆劍士鞋","sf":25,"att":324,"baseAtt":12,"sfAtt":195,"etcAtt":117,"str":324,"dex":240,"addStr":84,"addAll":4,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","全屬性 +6%","STR +7%"]},{"slot":"手套","name":"永恆劍士手套","sf":25,"att":331,"baseAtt":12,"sfAtt":202,"etcAtt":117,"str":324,"dex":240,"addStr":84,"addAll":4,"p1":["爆擊傷害 +8%","爆擊傷害 +8%","爆擊傷害 +8%"],"p2":["爆擊傷害 +3%","全屬性 +6%","全屬性 +6%"]},{"slot":"披風","name":"永恆劍士斗篷","sf":25,"att":312,"baseAtt":9,"sfAtt":195,"etcAtt":108,"str":309,"dex":233,"addStr":76,"addAll":4,"p1":["STR +13%","全屬性 +10%","STR +13%"],"p2":["STR +9%","全屬性 +6%","物理攻擊力 +15"]},{"slot":"輔助武器","name":"阿斯特拉手環","sf":25,"att":182,"baseAtt":7,"sfAtt":175,"str":165,"dex":165,"p1":["物理攻擊力 +13%","攻擊Boss怪物時傷害 +40%","物理攻擊力 +13%"],"p2":["物理攻擊力 +13%","物理攻擊力 +10%","物理攻擊力 +10%"]},{"slot":"武器","name":"命運調節器","sf":23,"att":988,"baseAtt":373,"sfAtt":325,"etcAtt":81,"addAtt":209,"str":413,"dex":377,"addStr":28,"addBoss":8,"totBoss":38,"p1":["攻擊Boss怪物時傷害 +40%","攻擊Boss怪物時傷害 +40%","攻擊Boss怪物時傷害 +45%"],"p2":["物理攻擊力 +13%","物理攻擊力 +10%","物理攻擊力 +10%"]},{"slot":"戒指1","name":"規範戒指","ringLv":6,"att":4,"baseAtt":4,"str":4,"dex":4},{"slot":"戒指2","name":"根源的耳語","sf":25,"att":281,"baseAtt":5,"sfAtt":195,"etcAtt":81,"str":169,"dex":169,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","STR +7%","全屬性 +6%"]},{"slot":"戒指3","name":"巨大的恐怖","sf":25,"att":253,"baseAtt":4,"sfAtt":175,"etcAtt":74,"str":150,"dex":150,"p1":["STR +13%","STR +10%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +6%","STR +6%"]},{"slot":"戒指4","name":"天上的氣息","sf":25,"att":236,"baseAtt":25,"sfAtt":145,"etcAtt":66,"str":142,"dex":142,"p1":["STR +12%","STR +12%","STR +12%"],"p2":["STR +8%","全屬性 +5%","STR +6%"]},{"slot":"墜飾","name":"死亡之誓","sf":25,"att":348,"baseAtt":5,"sfAtt":195,"etcAtt":148,"str":278,"dex":202,"addStr":104,"addAll":4,"p1":["全屬性 +10%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +7%","STR +7%"]},{"slot":"勳章","name":"不朽的遺產","att":14,"baseAtt":10,"addAtt":4,"str":122,"dex":10,"addStr":112,"addAll":4,"totBoss":10},{"slot":"腰帶","name":"夢幻的腰帶","sf":25,"att":264,"baseAtt":6,"sfAtt":175,"etcAtt":83,"str":239,"dex":219,"addStr":44,"addAll":4,"p1":["STR +13%","STR +10%","STR +13%"],"p2":["STR +8%","STR +18","全屬性 +5%"]},{"slot":"肩膀裝飾","name":"永恆劍士肩膀","sf":25,"att":277,"baseAtt":28,"sfAtt":195,"etcAtt":54,"str":210,"dex":210,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","以角色等級為準每9級 STR +1","STR +7%"]},{"slot":"口袋道具","name":"受詛咒的赤魔導書","att":10,"baseAtt":10,"str":76,"dex":30,"addStr":56,"addAll":4},{"slot":"機器心臟","name":"全面控制核心","sf":25,"att":449,"baseAtt":15,"sfAtt":175,"etcAtt":259,"str":401,"dex":388,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +6%","STR +6%"]},{"slot":"胸章","name":"創世的胸章","att":10,"baseAtt":10,"str":15,"dex":15},{"slot":"徽章","name":"米特拉的憤怒：劍士","att":5,"baseAtt":5,"str":40,"dex":40,"p1":["物理攻擊力 +13%","物理攻擊力 +10%","物理攻擊力 +13%"],"p2":["物理攻擊力 +13%","物理攻擊力 +10%","物理攻擊力 +10%"]},{"slot":"墜飾2","name":"苦痛的根源","sf":25,"att":269,"baseAtt":3,"sfAtt":155,"etcAtt":111,"str":181,"dex":161,"addStr":40,"addAll":4,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +6%","STR +6%"]},{"slot":"輔助特殊技能戒指","name":"永續戒指","ringLv":6,"att":4,"baseAtt":4,"str":4,"dex":4},{"slot":"圖騰1","name":"輪迴碑石","att":15,"baseAtt":15,"str":40,"dex":40},{"slot":"圖騰2","name":"勇敢挑戰者的圖騰","att":15,"etcAtt":15,"str":40,"dex":40},{"slot":"圖騰3","name":"古代石板複製品","att":5,"baseAtt":5,"str":75,"dex":20,"addStr":55},{"slot":"寶石","name":"伊妮絲的寶玉","str":5525},{"slot":"拼圖1","name":"真覺醒殺人鯨拼圖(攻擊力)1","att":5,"baseAtt":5},{"slot":"拼圖2","name":"真覺醒殺人鯨拼圖(攻擊力)2","att":5,"baseAtt":5},{"slot":"拼圖3","name":"真覺醒殺人鯨拼圖(攻擊力)3","att":5,"baseAtt":5},{"slot":"拼圖4","name":"真覺醒殺人鯨拼圖(攻擊力)4","att":5,"baseAtt":5},{"slot":"拼圖5","name":"真覺醒殺人鯨拼圖(攻擊力)5","att":5,"baseAtt":5},{"slot":"拼圖6","name":"真覺醒殺人鯨拼圖(攻擊力)6","att":5,"baseAtt":5},{"slot":"拼圖7","name":"真覺醒殺人鯨拼圖(攻擊力)7","att":5,"baseAtt":5},{"slot":"拼圖8","name":"真覺醒殺人鯨拼圖(攻擊力)8","att":5,"baseAtt":5},{"slot":"拼圖9","name":"真覺醒殺人鯨拼圖(攻擊力)9","att":5,"baseAtt":5},{"slot":"拼圖10","name":"真覺醒殺人鯨拼圖(攻擊力)10","att":5,"baseAtt":5},{"slot":"拼圖11","name":"真覺醒殺人鯨拼圖(攻擊力)11","att":5,"baseAtt":5},{"slot":"拼圖12","name":"真覺醒殺人鯨拼圖(攻擊力)12","att":5,"baseAtt":5}],"sets":[{"name":"光輝Boss套裝","count":3,"opts":["全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 攻擊Boss怪物時傷害 +15%","全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 無視怪物防禦率+15%"]},{"name":"可愛鳳蝶套組","count":3,"opts":["[蝴蝶庭園之光Lv.1]技能可使用","[蝴蝶庭園之光Lv.2]技能可使用","[蝴蝶庭園之光Lv.3]技能可使用"]},{"name":"凝聚的戒指","count":2,"opts":[]},{"name":"真殺人鯨攻擊力拼圖","count":12,"opts":["攻擊力 +10","攻擊力 +30"]},{"name":"魔法賦予第4階段","count":6,"opts":["全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20"]},{"name":"永恆套裝(劍士)","count":8,"opts":["最大HP +2500, 最大MP +2500, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +10%","全屬性 +50, 攻擊力 +40, 魔法攻擊力 +40, 防禦力 +600, 攻擊Boss怪物時傷害 +10%","最大HP +15%, 最大MP +15%, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +10%","攻擊力 +40, 魔法攻擊力 +40, 無視怪物防禦率 +20%","攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%","全屬性 +50, 最大HP +2500, 最大MP +2500, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%","攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%"]},{"name":"漆黑BOSS套裝","count":10,"opts":["全屬性 +10, 最大HP +250, 攻擊力 +10, 魔法攻擊力 +10, 攻擊Boss怪物時傷害 +10%","全屬性 +10, 最大HP +250, 攻擊力 +10, 魔法攻擊力 +10, 防禦力 +250, 無視怪物防禦率 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 攻擊Boss怪物時傷害 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 無視怪物防禦率 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 攻擊Boss怪物時傷害 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%","全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 攻擊Boss怪物時傷害 +10%"]},{"name":"八岐","count":1,"opts":[]}],"pets":[{"name":"小鈴蘭","eqName":null,"att":0,"pots":["BOSS怪物傷害+8"]},{"name":"新野","eqName":null,"att":0,"pots":["BOSS怪物傷害+8"]},{"name":"黃昏","eqName":null,"att":0,"pots":["BOSS怪物傷害+8"]}],"syms":[{"name":"祕法符文：消逝的旅途","lv":20,"str":2200},{"name":"祕法符文：啾啾艾爾蘭","lv":20,"str":2200},{"name":"祕法符文：拉契爾恩","lv":20,"str":2200},{"name":"祕法符文：阿爾卡娜","lv":20,"str":2200},{"name":"祕法符文：魔菈斯","lv":20,"str":2200},{"name":"祕法符文：艾斯佩拉","lv":20,"str":2200},{"name":"真實符文：賽爾尼溫","lv":11,"str":2500},{"name":"真實符文：阿爾克斯","lv":11,"str":2500},{"name":"真實符文：奧迪溫","lv":11,"str":2500},{"name":"真實符文：桃源境","lv":11,"str":2500},{"name":"真實符文：阿爾特利亞","lv":11,"str":2500},{"name":"真實符文：卡爾西溫","lv":11,"str":2500},{"name":"豪華真實符文：塔拉哈特","lv":11,"str":0},{"name":"豪華真實符文：基爾德拉","lv":8,"str":0}],"fam":{"main":{"name":"木面怪人","special":false,"opts":[{"name":"最終傷害 (%)","val":"20"},{"name":"最終傷害 (%)","val":"20"},{"name":"最終傷害 (%)","val":"20"}]},"slots":[{"id":"1","name":"長槍牛魔王","on":true,"exp":"2027-01-05T00:00+08:00"},{"id":"2","name":"菇菇仔","on":true,"exp":"2027-01-05T00:00+08:00"},{"id":"3","name":null,"on":false,"exp":null},{"id":"vip","name":"火焰祭司","on":true,"exp":"2027-01-31T00:00+08:00"}],"bonds":[{"slot":"1","name":"長槍牛魔王","special":false,"opts":[{"name":"最終傷害 (%)","val":"2"},{"name":"依照被動技能來增加","val":"2"},{"name":"最終傷害 (%)","val":"2"}]},{"slot":"2","name":"菇菇仔","special":false,"opts":[{"name":"物理攻擊力 (%)","val":"4"},{"name":"物理攻擊力 (%)","val":"4"},{"name":"最終傷害 (%)","val":"2"}]},{"slot":"vip","name":"火焰祭司","special":false,"opts":[{"name":"物理攻擊力 (%)","val":"4"},{"name":"物理攻擊力 (%)","val":"4"},{"name":"物理攻擊力 (%)","val":"4"}]}]},"hexaStats":[{"m":"爆擊傷害增加","ml":9,"s1":"boss傷害增加","s1l":5,"s2":"主要屬性增加","s2l":6},{"m":"主要屬性增加","ml":9,"s1":"boss傷害增加","s1l":5,"s2":"爆擊傷害增加","s2l":6},{"m":"boss傷害增加","ml":8,"s1":"主要屬性增加","s1l":5,"s2":"爆擊傷害增加","s2l":7}],"hexaSkills":{"total":13,"maxed":13},"hyper":[{"t":"STR","lv":4},{"t":"DEX","lv":2},{"t":"爆擊傷害","lv":15},{"t":"無視防禦率","lv":11},{"t":"傷害","lv":12},{"t":"Boss傷害","lv":15},{"t":"攻擊力／魔力","lv":5}],"ability":["攻擊Boss怪物時，傷害增加 20%","Buff技能持續時間增加38%","攻擊陷入狀態異常的對象時，傷害增加8%"],"links":[{"name":"小偷的狡詐","lv":6},{"name":"判斷","lv":3},{"name":"事前準備","lv":3},{"name":"惡魔之怒","lv":2},{"name":"氣魄","lv":3},{"name":"紫扇傳授","lv":2},{"name":"實戰的知識","lv":6},{"name":"靈魂契約","lv":3},{"name":"蒼刃傳授","lv":3},{"name":"集中狂攻","lv":3},{"name":"無我","lv":2},{"name":"合成邏輯","lv":2}],"union":{"level":10322,"artifactLv":60,"champs":["SSS","SSS","SSS","SSS","SSS"],"occupied":["增加攻擊BOSS怪物時傷害 40%。","增加攻擊力 15","增加爆擊機率 14%","增加LUK 5","增加DEX 5","增加爆擊傷害 20.00%","增加STR 75","增加加持有效時間 25%","增加無視防禦率 40%"]},"image":"https://open.api.nexon.com/static/maplestorytw/character/look/IDFGEAKAFJBFIHADNDIDNJEEGEHBJBLBPNMKLBMBEBHGHBFGJHIOLHOJCACAIDKOPBBBOKMBICCJLIAGFJBLFKEEDDIPNDOIBFOFDKKOEPPDJBDOPFGJJJAIJOEKHOAOCCFPNABLAJBCALCGOAAEJEGCDEAPAJKADGBEHINLCCCIBLFLOGPFLFICDHBBIEEHECHLAKOPALDGIMDKPCLBNDILPADNEAIGDHMMKPADNHLFACMDNHNNCKAFINIBNAFAENHFEGNKHFGHEJEDMOHOAFKEEDELCDOKFLEALLBFJGKABKBAEFMGEDKJLGKMOCGHDMPINIKJFNLODPLFCBGMDHHGNEEKKBJECHANKABGGENDABPKHEBPEDBPMPKAPLNLOBNBANOEDECAMPCEOAACFLIFMGOMOKEHLIGLMFHHCHAPBFOGMBNNIBGJHKHEIMFNNAKPOAGFONNNGKFJDCILADIGFOGEIPMGGAGCGFHIBDHGPABECGHDGPLKOKJFMCPDCDOALINIGFJKMDMJALCEKMNHECMJEOGGJNHCMPMKIGIGMMDLOLPGHNAIGDGCKJNEPMGLOICNJEBBMJJJDGLIMGNAJJDAMHMGBPALLNMMJANIKNDHHCFIGPDMJJOAODDIKPLAKCHDPDHBDFDLDLPPFBCJPIDLNKIOPIJKIIHLEDAGPNDJJOFNBBJOCKJLOOAAIKIMIBKMMCNFLDKDEPEBLONNFIAOMDHLDOGFCJABJCCPNFDFLGFJDDIALAOPBKODDELANMEHDIBIIMGDEEDLGOFNANOGHDCJIAOEPLAOGAJHBDEIDHELGPHODMDEGLKBHGJGIOOOAKDDALADECDDDBNFLLHPKIGHDDANIKJPMCNPHDIKCEPMAKFIIJOLNJDECJDNFDGFLGLNHKBMFKAGIGCBOJMGGNFPJBAKCPGPICKEKDPHOPPIPMIFMLDFNGNOGJPMDBMMCGJKMIOENNDFLJNFIBGMONOFKJGEBIADKDKHINDIAPCFHOAALEEBDMBJ","imageData":"data:image/png;base64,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"},{"name":"四季波波z","world":"愛麗西亞","cls":"阿戴爾","level":295,"guild":"玩具工坊","date":"2026-12-12","fetchedAt":"2026-12-13 17:23","stats":{"戰鬥力":"3921418642","STR":"120404","DEX":"10615","攻擊力":"23654","傷害":"115.00","BOSS怪物傷害":"687.00","爆擊傷害":"148.40","無視防禦率":"97.79","最終傷害":"213.95","冷卻時間減少(秒)":"7","道具掉落率":"40","楓幣獲得量":"45"},"title":"雪吉拉X粉豆","items":[{"slot":"帽子","name":"永恆劍士頭盔","sf":25,"att":358,"baseAtt":10,"sfAtt":195,"etcAtt":153,"str":384,"dex":273,"addStr":111,"p1":["技能冷卻時間 -2秒","技能冷卻時間 -2秒","技能冷卻時間 -2秒"],"p2":["技能冷卻時間 -1秒","STR +7%","STR +19"]},{"slot":"臉飾","name":"口紅控制器標誌","sf":25,"att":255,"baseAtt":10,"sfAtt":155,"etcAtt":90,"str":183,"dex":141,"addStr":42,"addAll":3,"p1":["STR +13%","STR +10%","STR +13%"],"p2":["STR +8%","INT +6%","STR +6%"]},{"slot":"眼飾","name":"附有魔力的眼罩","sf":25,"att":243,"baseAtt":3,"sfAtt":155,"etcAtt":85,"str":191,"dex":161,"addStr":45,"addAll":3,"p1":["STR +13%","STR +13%","STR +10%"],"p2":["STR +6%","STR +5%","STR +5%"]},{"slot":"耳環","name":"指揮官力量耳環","sf":24,"att":277,"baseAtt":5,"sfAtt":150,"etcAtt":122,"str":244,"dex":152,"addStr":92,"addAll":4,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +18","STR +6%"]},{"slot":"上衣","name":"永恆劍士鎧甲","sf":25,"att":318,"baseAtt":6,"sfAtt":195,"etcAtt":117,"str":374,"dex":263,"addStr":139,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["全屬性 +7%","全屬性 +6%","STR +7%"]},{"slot":"褲/裙","name":"永恆劍士褲","sf":25,"att":318,"baseAtt":6,"sfAtt":195,"etcAtt":117,"str":339,"dex":263,"addStr":104,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","STR +7%","以角色等級為準每9級 STR +1"]},{"slot":"鞋子","name":"永恆劍士鞋","sf":25,"att":324,"baseAtt":12,"sfAtt":195,"etcAtt":117,"str":316,"dex":268,"addStr":76,"addAll":5,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","STR +7%","以角色等級為準每9級 STR +1"]},{"slot":"手套","name":"永恆劍士手套","sf":25,"att":331,"baseAtt":12,"sfAtt":202,"etcAtt":117,"str":323,"dex":240,"addStr":83,"addAll":4,"p1":["爆擊傷害 +8%","爆擊傷害 +8%","爆擊傷害 +8%"],"p2":["爆擊傷害 +3%","全屬性 +6%","以角色等級為準每9級 STR +1"]},{"slot":"披風","name":"永恆劍士斗篷","sf":25,"att":321,"baseAtt":9,"sfAtt":195,"etcAtt":117,"str":351,"dex":263,"addStr":116,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","以角色等級為準每9級 DEX +1","STR +7%"]},{"slot":"輔助武器","name":"阿斯特拉手環","sf":25,"att":182,"baseAtt":7,"sfAtt":175,"str":165,"dex":165,"p1":["攻擊Boss怪物時傷害 +40%","物理攻擊力 +13%","攻擊Boss怪物時傷害 +40%"],"p2":["物理攻擊力 +13%","物理攻擊力 +10%","物理攻擊力 +10%"]},{"slot":"武器","name":"命運調節器","sf":25,"att":1122,"baseAtt":373,"sfAtt":400,"etcAtt":81,"addAtt":268,"str":385,"dex":377,"addAll":4,"totBoss":30,"p1":["攻擊Boss怪物時傷害 +45%","攻擊Boss怪物時傷害 +45%","攻擊Boss怪物時傷害 +45%"],"p2":["物理攻擊力 +13%","物理攻擊力 +13%","物理攻擊力 +10%"]},{"slot":"戒指1","name":"永續戒指","ringLv":6,"att":4,"baseAtt":4,"str":4,"dex":4},{"slot":"戒指2","name":"根源的耳語","sf":25,"att":320,"baseAtt":5,"sfAtt":195,"etcAtt":120,"str":169,"dex":169,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +7%","STR +19"]},{"slot":"戒指3","name":"恍惚的惡夢","sf":25,"att":281,"baseAtt":5,"sfAtt":195,"etcAtt":81,"str":169,"dex":169,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +9%","以角色等級為準每9級 INT +1"]},{"slot":"戒指4","name":"天上的氣息","sf":25,"att":258,"baseAtt":25,"sfAtt":145,"etcAtt":88,"str":142,"dex":142,"p1":["STR +12%","STR +12%","STR +12%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"墜飾","name":"死亡之誓","sf":25,"att":308,"baseAtt":5,"sfAtt":195,"etcAtt":108,"str":278,"dex":174,"addStr":104,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +19","STR +7%"]},{"slot":"勳章","name":"不朽的遺產","att":10,"baseAtt":10,"str":86,"dex":10,"addStr":76,"addAll":7,"totBoss":10},{"slot":"腰帶","name":"夢幻的腰帶","sf":25,"att":267,"baseAtt":6,"sfAtt":175,"etcAtt":81,"addAtt":5,"str":239,"dex":195,"addStr":44,"addAll":4,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","全屬性 +5%","物理攻擊力 +14"]},{"slot":"肩膀裝飾","name":"永恆劍士肩膀","sf":25,"att":286,"baseAtt":28,"sfAtt":195,"etcAtt":63,"str":210,"dex":210,"p1":["全屬性 +10%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +7%","STR +7%"]},{"slot":"口袋道具","name":"受詛咒的赤魔導書","att":10,"baseAtt":10,"str":130,"dex":35,"addStr":110},{"slot":"機器心臟","name":"全面控制核心","sf":25,"att":426,"baseAtt":15,"sfAtt":175,"etcAtt":236,"str":418,"dex":395,"p1":["STR +10%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","全屬性 +5%"]},{"slot":"胸章","name":"VIP休菲凱曼的黃金胸章道具","sf":5,"att":34,"baseAtt":8,"etcAtt":26,"str":42,"dex":35,"p1":["STR +6%","STR +6%","STR +6%"],"p2":["STR +3%","防禦力 +15","STR +2%"]},{"slot":"徽章","name":"米特拉的憤怒：劍士","att":5,"baseAtt":5,"str":40,"dex":40,"p1":["物理攻擊力 +13%","物理攻擊力 +13%","物理攻擊力 +13%"],"p2":["物理攻擊力 +13%","物理攻擊力 +10%","物理攻擊力 +10%"]},{"slot":"墜飾2","name":"苦痛的根源","sf":25,"att":257,"baseAtt":3,"sfAtt":155,"etcAtt":99,"str":178,"dex":141,"addStr":37,"addAll":3,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","物理攻擊力 +14","全屬性 +5%"]},{"slot":"輔助特殊技能戒指","name":"規範戒指","ringLv":6,"att":4,"baseAtt":4,"str":4,"dex":4},{"slot":"圖騰1","name":"真達克妮絲圖騰","att":10,"baseAtt":10,"str":60},{"slot":"圖騰2","name":"真譚雅圖騰","att":20,"baseAtt":20,"str":41},{"slot":"圖騰3","name":"輪迴碑石","att":15,"baseAtt":15,"str":44,"dex":40},{"slot":"寶石","name":"伊妮絲的寶玉","str":5525},{"slot":"拼圖1","name":"真覺醒殺人鯨拼圖(攻擊力)1","att":5,"baseAtt":5},{"slot":"拼圖2","name":"真覺醒殺人鯨拼圖(攻擊力)2","att":5,"baseAtt":5},{"slot":"拼圖3","name":"真覺醒殺人鯨拼圖(攻擊力)3","att":5,"baseAtt":5},{"slot":"拼圖4","name":"真覺醒殺人鯨拼圖(攻擊力)4","att":5,"baseAtt":5},{"slot":"拼圖5","name":"真覺醒殺人鯨拼圖(攻擊力)5","att":5,"baseAtt":5},{"slot":"拼圖6","name":"真覺醒殺人鯨拼圖(攻擊力)6","att":5,"baseAtt":5},{"slot":"拼圖7","name":"真覺醒殺人鯨拼圖(攻擊力)7","att":5,"baseAtt":5},{"slot":"拼圖8","name":"真覺醒殺人鯨拼圖(攻擊力)8","att":5,"baseAtt":5},{"slot":"拼圖9","name":"真覺醒殺人鯨拼圖(攻擊力)9","att":5,"baseAtt":5},{"slot":"拼圖10","name":"真覺醒殺人鯨拼圖(攻擊力)10","att":5,"baseAtt":5},{"slot":"拼圖11","name":"真覺醒殺人鯨拼圖(攻擊力)11","att":5,"baseAtt":5},{"slot":"拼圖12","name":"真覺醒殺人鯨拼圖(攻擊力)12","att":5,"baseAtt":5}],"sets":[{"name":"光輝Boss套裝","count":4,"opts":["全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 攻擊Boss怪物時傷害 +15%","全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 無視怪物防禦率+15%","全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 爆擊傷害 +5%"]},{"name":"凝聚的戒指","count":5,"opts":[]},{"name":"迷你鬼殺隊寵物套組","count":3,"opts":["[迷你鬼殺隊的力量 Lv.1]技能可使用","[迷你鬼殺隊的力量 Lv.2]技能可使用","[迷你鬼殺隊的力量 Lv.3]技能可使用"]},{"name":"真殺人鯨攻擊力拼圖","count":12,"opts":["攻擊力 +10","攻擊力 +30"]},{"name":"永恆套裝(劍士)","count":8,"opts":["最大HP +2500, 最大MP +2500, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +10%","全屬性 +50, 攻擊力 +40, 魔法攻擊力 +40, 防禦力 +600, 攻擊Boss怪物時傷害 +10%","最大HP +15%, 最大MP +15%, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +10%","攻擊力 +40, 魔法攻擊力 +40, 無視怪物防禦率 +20%","攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%","全屬性 +50, 最大HP +2500, 最大MP +2500, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%","攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%"]},{"name":"漆黑BOSS套裝","count":8,"opts":["全屬性 +10, 最大HP +250, 攻擊力 +10, 魔法攻擊力 +10, 攻擊Boss怪物時傷害 +10%","全屬性 +10, 最大HP +250, 攻擊力 +10, 魔法攻擊力 +10, 防禦力 +250, 無視怪物防禦率 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 攻擊Boss怪物時傷害 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 無視怪物防禦率 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 攻擊Boss怪物時傷害 +10%"]},{"name":"八岐","count":1,"opts":[]}],"pets":[{"name":"迷你禰豆子","eqName":"月光水晶鑰匙","att":125,"pots":["BOSS怪物傷害+8"]},{"name":"迷你炭治郎","eqName":"月光水晶鑰匙","att":120,"pots":["BOSS怪物傷害+8"]},{"name":"迷你善逸","eqName":"月光水晶鑰匙","att":128,"pots":["BOSS怪物傷害+8"]}],"syms":[{"name":"祕法符文：消逝的旅途","lv":20,"str":2200},{"name":"祕法符文：啾啾艾爾蘭","lv":20,"str":2200},{"name":"祕法符文：拉契爾恩","lv":20,"str":2200},{"name":"祕法符文：阿爾卡娜","lv":20,"str":2200},{"name":"祕法符文：魔菈斯","lv":20,"str":2200},{"name":"祕法符文：艾斯佩拉","lv":20,"str":2200},{"name":"真實符文：賽爾尼溫","lv":11,"str":2500},{"name":"真實符文：阿爾克斯","lv":11,"str":2500},{"name":"真實符文：奧迪溫","lv":11,"str":2500},{"name":"真實符文：桃源境","lv":11,"str":2500},{"name":"真實符文：阿爾特利亞","lv":11,"str":2500},{"name":"真實符文：卡爾西溫","lv":11,"str":2500},{"name":"豪華真實符文：塔拉哈特","lv":11,"str":0},{"name":"豪華真實符文：基爾德拉","lv":9,"str":0}],"fam":{"main":{"name":"生氣的鹿角兔","special":false,"opts":[{"name":"最終傷害 (%)","val":"20"},{"name":"最終傷害 (%)","val":"20"},{"name":"最終傷害 (%)","val":"20"}]},"slots":[{"id":"1","name":"深淵小企鵝王","on":true,"exp":"2026-12-29T00:00+08:00"},{"id":"2","name":"亥雷普步兵","on":true,"exp":"2027-01-03T00:00+08:00"},{"id":"3","name":"藍水靈","on":false,"exp":"2026-09-19T00:00+08:00"},{"id":"vip","name":"小雞盜賊","on":true,"exp":"2026-12-23T00:00+08:00"}],"bonds":[{"slot":"1","name":"深淵小企鵝王","special":false,"opts":[{"name":"依照被動技能來增加","val":"2"},{"name":"最終傷害 (%)","val":"2"},{"name":"最終傷害 (%)","val":"2"}]},{"slot":"2","name":"亥雷普步兵","special":false,"opts":[{"name":"物理攻擊力 (%)","val":"4"},{"name":"最終傷害 (%)","val":"2"},{"name":"物理攻擊力 (%)","val":"4"}]},{"slot":"3","name":"藍水靈","special":false,"opts":[{"name":"物理攻擊力 (%)","val":"4"},{"name":"物理攻擊力 (%)","val":"4"},{"name":"最終傷害 (%)","val":"2"}]},{"slot":"vip","name":"小雞盜賊","special":false,"opts":[{"name":"物理攻擊力 (%)","val":"4"},{"name":"最終傷害 (%)","val":"2"},{"name":"物理攻擊力 (%)","val":"4"}]}]},"hexaStats":[{"m":"boss傷害增加","ml":9,"s1":"主要屬性增加","s1l":6,"s2":"爆擊傷害增加","s2l":5},{"m":"爆擊傷害增加","ml":8,"s1":"boss傷害增加","s1l":5,"s2":"主要屬性增加","s2l":7},{"m":"主要屬性增加","ml":8,"s1":"boss傷害增加","s1l":6,"s2":"爆擊傷害增加","s2l":6}],"hexaSkills":{"total":13,"maxed":13},"hyper":[{"t":"STR","lv":7},{"t":"DEX","lv":3},{"t":"MP","lv":2},{"t":"爆擊傷害","lv":14},{"t":"無視防禦率","lv":8},{"t":"傷害","lv":14},{"t":"Boss傷害","lv":15},{"t":"異常狀態耐性","lv":2},{"t":"攻擊力／魔力","lv":4}],"ability":["攻擊Boss怪物時，傷害增加 20%","攻擊陷入狀態異常的對象時，傷害增加8%","Buff技能持續時間增加38%"],"links":[{"name":"小偷的狡詐","lv":6},{"name":"判斷","lv":3},{"name":"氣魄","lv":3},{"name":"無我","lv":3},{"name":"紫扇傳授","lv":3},{"name":"集中狂攻","lv":3},{"name":"實戰的知識","lv":6},{"name":"靈魂契約","lv":3},{"name":"惡魔之怒","lv":2},{"name":"合成邏輯","lv":2},{"name":"蒼刃傳授","lv":3},{"name":"狂暴鬥氣","lv":3}],"union":{"level":11213,"artifactLv":60,"champs":["SSS","SSS","SSS","SSS","SSS"],"occupied":["增加攻擊BOSS怪物時傷害 40%。","增加攻擊力 2","增加爆擊機率 9%","增加LUK 75","增加INT 75","增加魔力15","增加最大HP 1000","增加爆擊傷害 20.00%","增加加持有效時間 40%","增加無視防禦率 40%"]},"image":"https://open.api.nexon.com/static/maplestorytw/character/look/GDMELPOALKFGPBLCPBIEELGNECGFKNKMAOIABPPLHKKMJCFKEMCFGGAGNCIBEBOIDBPKAKFEOHHIENANLEAJCIBMOAJNJJLFBMDCCKPEMJPLMCDNFGPJAHBGFCICDNFBOAMCBBOGKKMPBKOMJMBHKBAJDLJPDAPPKDGPNJALMMABNPNBEPHMOBLPGLPJDNBLFHIIOFJPPKONPLLDBCGJCGFNIMCKHIHEAGLPMODBLPCDPBALICPKOBGJFHPOIIEIPEKOJLJGHNPLOOCLJDOIPBGPNLIDNBIFNKLCGCEHENIHDOFJDLJLODKONBLKKOIHAJKHAOPADMIPAOFCFKOBHNDAHFPDIPHHIAJHIOBOAAEINPIBJJKJDLMPGIBAOLGDGJOFCODIJFFOEGIJELKKCIDJPJKEPGOIFIFMMNDIOPHLOKCAPCEFJMLMJLDNDICKGPPAHPIALOLFFOLIFOPHGKCFBGCANAHICONBILLMIBEDHOCDFNDEFLKCAEGAHCFNKEGOPPHDJKKCBDGKOBDAHMALBKCDJMADIMCNEDNOKDNGEECENPIPLAPOCLEIHMFGNCHNNJDKEECIKACMMGMGJHKFEBCJEJBKOKDMCECEKJBGIAIEJCLJEIKOPIOMOLKBAAEABNGBOKFNDNLJKCIHONLAHKNICGFMHLHLHIPDGBCPBKOMMOPCHFABBGGFOJDFHGBNAJJCNHLDPKFALECJLHNOPAOCJDCHHMCBCGKFBLDCCBLKIMADCHDNLAMFAOAPFHJEFNNGGEFGDMBBJPMBMLJLICJHPPBNOBAHMHLJPKEGCMDEHHEIIOKNENIDCJFBGODPNODIJLAFPHGMPIDJNCOOIMIADONBDAJANIKNLPPBNOONBDNAHLAHKEOPGFMBOKJGBCHAOBKFBEGJMIDCAOLBNKJEIHLCFGAOAGFMLEMHKMEMLGMFKIHIEMCOLHEBIJIOFMEEKHGEHPFPMDADBKPMMODKMAFJIDDKKAPBODLPKKIDPMLOHKGMGPJKGJAB","imageData":"data:image/png;base64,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"},{"name":"丁云朵","world":"艾麗亞","cls":"阿戴爾","level":300,"guild":"星冰樂","date":"2026-12-10","fetchedAt":"2026-12-13 17:23","stats":{"戰鬥力":"5413771754","STR":"132482","DEX":"9377","攻擊力":"29793","傷害":"141.00","BOSS怪物傷害":"697.00","爆擊傷害":"173.85","無視防禦率":"96.82","最終傷害":"265.24","冷卻時間減少(秒)":"8","道具掉落率":"63","楓幣獲得量":"44"},"title":"雪吉拉X粉豆","items":[{"slot":"帽子","name":"永恆劍士頭盔","sf":26,"att":461,"baseAtt":10,"sfAtt":223,"etcAtt":228,"str":336,"dex":288,"addStr":97,"addAll":5,"p1":["技能冷卻時間 -2秒","技能冷卻時間 -2秒","技能冷卻時間 -2秒"],"p2":["技能冷卻時間 -1秒","技能冷卻時間 -1秒","STR +7%"]},{"slot":"臉飾","name":"口紅控制器標誌","sf":26,"att":335,"baseAtt":10,"sfAtt":179,"etcAtt":146,"str":202,"dex":141,"addStr":61,"addAll":4,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"眼飾","name":"附有魔力的眼罩","sf":26,"att":302,"baseAtt":3,"sfAtt":179,"etcAtt":120,"str":176,"dex":176,"addStr":30,"addAll":7,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"耳環","name":"指揮官力量耳環","sf":26,"att":362,"baseAtt":5,"sfAtt":201,"etcAtt":156,"str":244,"dex":176,"addStr":92,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"上衣","name":"永恆劍士鎧甲","sf":26,"att":411,"baseAtt":6,"sfAtt":223,"etcAtt":182,"str":356,"dex":209,"addStr":147,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","以角色等級為準每9級 STR +2","STR +7%"]},{"slot":"褲/裙","name":"永恆劍士褲","sf":27,"att":442,"baseAtt":6,"sfAtt":252,"etcAtt":184,"str":332,"dex":244,"addStr":123,"addAll":4,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +9%","STR +7%"]},{"slot":"鞋子","name":"永恆劍士鞋","sf":26,"att":421,"baseAtt":12,"sfAtt":223,"etcAtt":182,"addAtt":4,"str":353,"dex":256,"addStr":139,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","STR +7%","STR +7%"]},{"slot":"手套","name":"永恆劍士手套","sf":26,"att":425,"baseAtt":12,"sfAtt":230,"etcAtt":183,"str":325,"dex":214,"addStr":111,"addAll":5,"p1":["爆擊傷害 +8%","爆擊傷害 +8%","爆擊傷害 +8%"],"p2":["爆擊傷害 +3%","STR +7%","STR +7%"]},{"slot":"披風","name":"永恆劍士斗篷","sf":18,"att":237,"baseAtt":9,"sfAtt":45,"etcAtt":183,"str":259,"dex":176,"addStr":118,"addAll":4,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["以角色等級為準每9級 STR +2","STR +9%","STR +7%"]},{"slot":"輔助武器","name":"阿斯特拉手環","sf":24,"att":157,"baseAtt":7,"sfAtt":150,"str":165,"dex":165,"p1":["攻擊Boss怪物時傷害 +40%","攻擊Boss怪物時傷害 +40%","物理攻擊力 +13%"],"p2":["物理攻擊力 +13%","物理攻擊力 +13%","物理攻擊力 +10%"]},{"slot":"武器","name":"命運調節器","sf":22,"att":998,"baseAtt":373,"sfAtt":285,"etcAtt":72,"addAtt":268,"str":441,"dex":377,"addStr":60,"addBoss":8,"totBoss":38,"p1":["攻擊Boss怪物時傷害 +45%","物理攻擊力 +13%","攻擊Boss怪物時傷害 +45%"],"p2":["物理攻擊力 +13%","物理攻擊力 +13%","物理攻擊力 +10%"]},{"slot":"戒指1","name":"永續戒指","ringLv":6,"att":4,"baseAtt":4,"str":4,"dex":4},{"slot":"戒指2","name":"根源的耳語","sf":26,"att":354,"baseAtt":5,"sfAtt":223,"etcAtt":126,"str":169,"dex":169,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","STR +7%","STR +7%"]},{"slot":"戒指3","name":"巨大的恐怖","sf":26,"att":310,"baseAtt":4,"sfAtt":201,"etcAtt":105,"str":150,"dex":150,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"戒指4","name":"天上的氣息","sf":26,"att":286,"baseAtt":25,"sfAtt":168,"etcAtt":93,"str":142,"dex":142,"p1":["STR +12%","STR +12%","STR +12%"],"p2":["以角色等級為準每9級 STR +2","STR +6%","STR +6%"]},{"slot":"墜飾","name":"苦痛的根源","sf":26,"att":329,"baseAtt":3,"sfAtt":179,"etcAtt":147,"str":197,"dex":161,"addStr":56,"addAll":5,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"勳章","name":"不朽的遺產","att":10,"baseAtt":10,"str":121,"dex":10,"addStr":111,"addAll":5,"totBoss":10},{"slot":"腰帶","name":"夢幻的腰帶","sf":26,"att":325,"baseAtt":6,"sfAtt":201,"etcAtt":118,"str":263,"dex":219,"addStr":68,"addAll":5,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"肩膀裝飾","name":"永恆劍士肩膀","sf":26,"att":343,"baseAtt":28,"sfAtt":223,"etcAtt":92,"str":210,"dex":210,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","STR +7%","STR +7%"]},{"slot":"口袋道具","name":"受詛咒的赤魔導書","att":10,"baseAtt":10,"str":105,"dex":30,"addStr":85,"addAll":4},{"slot":"機器心臟","name":"全面控制核心","sf":26,"att":505,"baseAtt":15,"sfAtt":201,"etcAtt":289,"str":455,"dex":450,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +8%","STR +6%","STR +6%"]},{"slot":"胸章","name":"VIP休菲凱曼黃金胸章道具","sf":5,"att":48,"baseAtt":6,"etcAtt":42,"str":29,"dex":27,"p1":["STR +6%","STR +6%","STR +6%"],"p2":["STR +3%","STR +2%","STR +2%"]},{"slot":"徽章","name":"米特拉的憤怒：劍士","att":5,"baseAtt":5,"str":40,"dex":40,"p1":["物理攻擊力 +13%","物理攻擊力 +13%","物理攻擊力 +13%"],"p2":["物理攻擊力 +13%","物理攻擊力 +10%","物理攻擊力 +10%"]},{"slot":"墜飾2","name":"死亡之誓","sf":26,"att":289,"baseAtt":5,"sfAtt":223,"etcAtt":61,"str":257,"dex":209,"addStr":83,"addAll":5,"p1":["STR +13%","STR +13%","STR +13%"],"p2":["STR +9%","STR +7%","STR +7%"]},{"slot":"輔助特殊技能戒指","name":"規範戒指","ringLv":6,"att":4,"baseAtt":4,"str":4,"dex":4},{"slot":"圖騰1","name":"輪迴碑石","att":15,"baseAtt":15,"str":40,"dex":40},{"slot":"圖騰2","name":"彩虹月石寶石圖騰","att":17,"baseAtt":17,"str":45,"dex":45},{"slot":"圖騰3","name":"古代石板複製品","att":5,"baseAtt":5,"str":56,"dex":20,"addStr":36,"addAll":2},{"slot":"寶石","name":"伊妮絲的寶玉","str":6875},{"slot":"拼圖1","name":"真覺醒殺人鯨拼圖(攻擊力)1","att":5,"baseAtt":5},{"slot":"拼圖2","name":"真覺醒殺人鯨拼圖(攻擊力)2","att":5,"baseAtt":5},{"slot":"拼圖3","name":"真覺醒殺人鯨拼圖(攻擊力)3","att":5,"baseAtt":5},{"slot":"拼圖4","name":"真覺醒殺人鯨拼圖(攻擊力)4","att":5,"baseAtt":5},{"slot":"拼圖5","name":"真覺醒殺人鯨拼圖(攻擊力)5","att":5,"baseAtt":5},{"slot":"拼圖6","name":"真覺醒殺人鯨拼圖(攻擊力)6","att":5,"baseAtt":5},{"slot":"拼圖7","name":"真覺醒殺人鯨拼圖(攻擊力)7","att":5,"baseAtt":5},{"slot":"拼圖8","name":"真覺醒殺人鯨拼圖(攻擊力)8","att":5,"baseAtt":5},{"slot":"拼圖9","name":"真覺醒殺人鯨拼圖(攻擊力)9","att":5,"baseAtt":5},{"slot":"拼圖10","name":"真覺醒殺人鯨拼圖(攻擊力)10","att":5,"baseAtt":5},{"slot":"拼圖11","name":"真覺醒殺人鯨拼圖(攻擊力)11","att":5,"baseAtt":5},{"slot":"拼圖12","name":"真覺醒殺人鯨拼圖(攻擊力)12","att":5,"baseAtt":5}],"sets":[{"name":"光輝Boss套裝","count":3,"opts":["全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 攻擊Boss怪物時傷害 +15%","全屬性 +20, 最大HP +500, 攻擊力 +20, 魔法攻擊力 +20, 無視怪物防禦率+15%"]},{"name":"可愛鳳蝶套組","count":3,"opts":["[蝴蝶庭園之光Lv.1]技能可使用","[蝴蝶庭園之光Lv.2]技能可使用","[蝴蝶庭園之光Lv.3]技能可使用"]},{"name":"凝聚的戒指","count":5,"opts":[]},{"name":"真殺人鯨攻擊力拼圖","count":12,"opts":["攻擊力 +10","攻擊力 +30"]},{"name":"魔法賦予第4階段","count":6,"opts":["全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20","全屬性 +30, 最大HP +600, 最大MP +600, 攻擊力 +20, 魔法攻擊力 +20"]},{"name":"永恆套裝(劍士)","count":8,"opts":["最大HP +2500, 最大MP +2500, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +10%","全屬性 +50, 攻擊力 +40, 魔法攻擊力 +40, 防禦力 +600, 攻擊Boss怪物時傷害 +10%","最大HP +15%, 最大MP +15%, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +10%","攻擊力 +40, 魔法攻擊力 +40, 無視怪物防禦率 +20%","攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%","全屬性 +50, 最大HP +2500, 最大MP +2500, 攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%","攻擊力 +40, 魔法攻擊力 +40, 攻擊Boss怪物時傷害 +15%"]},{"name":"漆黑BOSS套裝","count":9,"opts":["全屬性 +10, 最大HP +250, 攻擊力 +10, 魔法攻擊力 +10, 攻擊Boss怪物時傷害 +10%","全屬性 +10, 最大HP +250, 攻擊力 +10, 魔法攻擊力 +10, 防禦力 +250, 無視怪物防禦率 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 攻擊Boss怪物時傷害 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 無視怪物防禦率 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 攻擊Boss怪物時傷害 +10%","全屬性 +15, 最大HP +375, 攻擊力 +15, 魔法攻擊力 +15, 爆擊傷害 +5%"]},{"name":"八岐","count":1,"opts":[]}],"pets":[{"name":"黃昏","eqName":"月光水晶鑰匙","att":147,"pots":["BOSS怪物傷害+8"]},{"name":"小鈴蘭","eqName":"月光水晶鑰匙","att":144,"pots":["BOSS怪物傷害+8"]},{"name":"新野","eqName":"月光水晶鑰匙","att":142,"pots":["BOSS怪物傷害+8"]}],"syms":[{"name":"祕法符文：消逝的旅途","lv":20,"str":2200},{"name":"祕法符文：啾啾艾爾蘭","lv":20,"str":2200},{"name":"祕法符文：拉契爾恩","lv":20,"str":2200},{"name":"祕法符文：阿爾卡娜","lv":20,"str":2200},{"name":"祕法符文：魔菈斯","lv":20,"str":2200},{"name":"祕法符文：艾斯佩拉","lv":20,"str":2200},{"name":"真實符文：賽爾尼溫","lv":11,"str":2500},{"name":"真實符文：阿爾克斯","lv":11,"str":2500},{"name":"真實符文：奧迪溫","lv":11,"str":2500},{"name":"真實符文：桃源境","lv":11,"str":2500},{"name":"真實符文：阿爾特利亞","lv":11,"str":2500},{"name":"真實符文：卡爾西溫","lv":11,"str":2500},{"name":"豪華真實符文：塔拉哈特","lv":11,"str":0},{"name":"豪華真實符文：基爾德拉","lv":8,"str":0}],"fam":{"main":{"name":"殺人鯨(軍團長)","special":true,"opts":[{"name":"最終傷害 (%)","val":"25"},{"name":"最終傷害 (%)","val":"25"},{"name":"最終傷害 (%)","val":"25"}]},"slots":[{"id":"1","name":"幼小隱月","on":true,"exp":"2026-12-11T00:00+08:00"},{"id":"2","name":"幼藍獨角獅","on":true,"exp":"2026-12-11T00:00+08:00"},{"id":"3","name":"幼藍獨角獅","on":true,"exp":"2026-12-11T00:00+08:00"},{"id":"vip","name":"幼藍獨角獅","on":false,"exp":null}],"bonds":[{"slot":"1","name":"幼小隱月","special":false,"opts":[{"name":"物理攻擊力 (%)","val":"4"},{"name":"物理攻擊力 (%)","val":"4"},{"name":"最終傷害 (%)","val":"2"}]},{"slot":"2","name":"幼藍獨角獅","special":false,"opts":[{"name":"最終傷害 (%)","val":"2"},{"name":"物理攻擊力 (%)","val":"4"},{"name":"物理攻擊力 (%)","val":"4"}]},{"slot":"3","name":"幼藍獨角獅","special":false,"opts":[{"name":"最終傷害 (%)","val":"2"},{"name":"最終傷害 (%)","val":"2"},{"name":"依照被動技能來增加","val":"2"}]},{"slot":"vip","name":"幼藍獨角獅","special":false,"opts":[{"name":"物理攻擊力 (%)","val":"4"},{"name":"最終傷害 (%)","val":"2"},{"name":"物理攻擊力 (%)","val":"4"}]}]},"hexaStats":[{"m":"主要屬性增加","ml":9,"s1":"爆擊傷害增加","s1l":7,"s2":"boss傷害增加","s2l":4},{"m":"爆擊傷害增加","ml":9,"s1":"boss傷害增加","s1l":9,"s2":"主要屬性增加","s2l":2},{"m":"boss傷害增加","ml":9,"s1":"主要屬性增加","s1l":3,"s2":"爆擊傷害增加","s2l":8}],"hexaSkills":{"total":13,"maxed":13},"hyper":[{"t":"STR","lv":1},{"t":"爆擊傷害","lv":15},{"t":"無視防禦率","lv":10},{"t":"傷害","lv":14},{"t":"Boss傷害","lv":15},{"t":"攻擊力／魔力","lv":3}],"ability":["攻擊Boss怪物時，傷害增加 20%","使用技能時，依20%機率，沒有冷卻時間","攻擊陷入狀態異常的對象時，傷害增加8%"],"links":[{"name":"小偷的狡詐","lv":6},{"name":"狂暴鬥氣","lv":3},{"name":"惡魔之怒","lv":3},{"name":"紫扇傳授","lv":3},{"name":"集中狂攻","lv":3},{"name":"實戰的知識","lv":6},{"name":"蒼刃傳授","lv":3},{"name":"判斷","lv":3},{"name":"氣魄","lv":3},{"name":"無我","lv":2},{"name":"靈魂契約","lv":3},{"name":"合成邏輯","lv":2}],"union":{"level":10868,"artifactLv":59,"champs":["SSS","SSS","SSS","SSS"],"occupied":["增加獲得經驗值 10.0%","增加INT 5","增加爆擊傷害 20.00%","增加STR 75","增加攻擊力 15","增加DEX 25","增加爆擊機率 22%","增加攻擊一般怪物時傷害 40%","增加加持有效時間 23%","增加無視防禦率 1%"]},"image":"https://open.api.nexon.com/static/maplestorytw/character/look/HOENCCDCBNGGHMFACENJBMLGMJPHPECKMLMPKFJLCPHIPPKEILJAPGAKAKGLKGFNMGBENJPPOKIHKEBHGEGCNHGAJCLKDNEJFNMECBBLJCJDFLKHOOBJJKDOEDIGIMGDGBIEANNLDGLFNNJIEFCDAJNGKCEJDJMCIKALGLKCDJJEIMKAGOPMLCMMDOLGFMJMJEALDDNLFAKLKPJMNKOPBGBOJMIPFEDGAACEOALCFEEEJGIGCDNKJDGKNFOIOODBKKNJMAMDBHIECIBPOCCMIBIALHFICDJNCAOIANHEOFBNCECGHEGEMLIOAHBEKBHCFJGGCLGKBOFHDDKMCNGELIIKBAGBMPPHIOHPIKICCKBBBPKBEGIHCCIPAMLOEMEDCIOGBJECAABENOCPJDHELOOCJNAGGOIFHEKFLOLGLHOOHGCKEBFOAJNPBNDBBEBMPLBDEFBFPBFNNGEDNHLGIDINCDKMBAJMEGPHPHKLBKFFMMGCNEKPEJLJPAIDLBLBBPIJDNAGAJKJEKNGEIDKMFENPLCEIKNCDCFEGAKMGDDLFOMHKMHKOAIBAJMDCJLDBHELJCJDDIOADLBINNBAHJDHEBKGEBFLJCJMJFMONHHHDLGPAHJGOLHEKILFGLHLDJNDIHHFDIEKLBBPKAMCPONBCNCHAHDJFBAHONDMELAIKBNLHHHJNAEBAAKGFACFDJDDDFAPNDMAHFHFFKKAAEAHPIEJMJHMKACGDPAPEPLDLGCMBBPPCGMPGLNNFMFIBACBJIGMHPEAEMIPCNGBOFAJAJEOIOMICNEFJNEACILLPLDJDHGBNJLJBAJHLJCHOKDGPMKHMLJCFGBKOAGGKJDJHCAIPMPHLDHHPHEHBADGDOKPOGPDLKAKCBMPEIBPHNBGNDJNLMBEOIGEDLBBJAFJKLHHHJELNJINMNIIIOJEGOLBHFGNGJLEHIFJCFAJMMDINBLPDJFIBDGHMBHEMHAEBDEOOJEEIKEABPKBDEDGDKAHLMHJJAJJNPDPEIOC","imageData":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAABmJLR0QA/wD/AP+gvaeTAAAcsklEQVR4nO2ceZhcVZn/P+fce2vvqq6u7vSSpZNOQkLCmg6QiALBIOj8ZAkERxx5XGaCIjoKKotCusFAUHFBGE3GQR1G0YSAjv4QDINRpwmGJKCSJgtJOkt3p7eqrv1W3br3zB/VVXRIYHCeNF089vd5TlL3nnvP8n7P+77nPefchglMYAITmMAEJjCBCUxgAn9rEOPdgBMBhRIA7W3t5f6sbFupAARCjWfb/jdUFAEKJWgrtWmTBNjWUyWSTUkFMLBjQC1fv9xhRLAKJUaELmuGarRozq35s16h1XqcxGHseWAvX7/cqWQSKoaAsvB7tmnkk9qAD73bhT5kxbQEkHWyzrAwLFsLWA1HUoXO+Z0KkHQ16x5X3m070uN2C4/KuaR0FQqqYGVV1psNerP53qZee+XKNkV726v9XdmmhGDciakcAtqUpGeb1hccchWymmfQznqSmvSnnKwnKRxpOk4h65DNOk4q52QzWb1gewu6JjzSr5QTkraoRqNKOUJXmswJnJiGGqpxieScabFcYzihptMF/rAgHVP40w518x1+hyPa2pzx6rc+XhWX8KrZ2ST7gnmXo1xeLq6flfrN/kLaydVmhBMKtYQnJfYODlnCGnY0+h1DRL2WzAtdcytHRKRSjUga7nv0ru8BCCH43BVfvsYW8mDezh1JJuzkZI9pDXurVTUJid9lg8+mq6vA+dMLwLgRMK4aoNqULP3u6trkohpPopAPp1S+Yc6nz/ncH+7/wx/7Zg18/TvfeBCzkCdnW9y47I5/LKC6kaRx8AvE5HsfveP7AKeddAb90X7MTIakmeSmK+/4uN+V398YzByZVhdPT6+O2xGtIJBZC11Z4M7DQJ7l663xMkfaeFRKaeRfgGDHekHB1Poig+6BtFUVVbm6tLKb9z6/37r8gWX33vP5rxKsqqYqWE1BKX697eeXnnvqhS8LJSJImlev+/K3W089j8n1zbzw8nOkMklyhRwBTxW/2faryy44fUmHwLH9hoNfz+qBK2/7bP7ljq16TlO4CjZpzeEXlzvtmzaNCwHyTTwzNijNdsItcrN/n34gYXsHtVz1sMg3JYQ1o3/G4KrL33EV775yCXsO7mQ4ncJyCgSDEVY9cssqhTp71SO3rjpl7iJyhTx//NMzfHH5Xdu/uPzOLV+4qv25eDZOTbCGr/ykbW3B1mclsvqUyGWf+7ysqr3BeP/tNw3bwk3W0PGHx9UKjLMP2CQ3+wf0wwm8773n3V/e0P7ELxyHGWs3P3Cv+L2X6FA3f/fKsgP+an9zd99+vP4QBWXjMrzc9cgXPzRj2hziyX72H9qFZVmsfPjGBUIIBAIQWFYOly4xHW1WLON2/fa7P3nqvBUfMPau+8EPA6JKy/osgZkUjYTGTQJvGftKKTG6vs71nXr8cFw7fOiwN521g3mppliOc9Jdj976bz4jgGkmUTgoFMFgPZayGU704w+EGU4MMm3yTIQQ9PX34vH4cXl8CCGQQiJL/0tBNhklkx3GbWjcec1tKz1Grsfjsg+5per1G/mBkMuV2LWl2bx6/dX2WyWL0XhLfIBSSo6YOw3Qurq6dKvHMvoyff7BbD6cVfaUQsGeaeOc9Myfn3pnrmDS2DgdXyCELxDCtG2sQp5MLoFu+KiNTMJRDsOJBJquo1DYtoVdyGMXLAqFPFLT8Xu8VAerqa9txOev5vH/fnzJM3957tLW2Us3ZyxpxbJusy9v5FMqn1/4/oVsGgc/MOYaMDLyy8KPRqNGtj9rdO3udx98uT+cGow3Zs18y5cfvnGNUg7Tp59RdNGqXAAKRSw5SCYRw3B7CAaCpPMWAqipnoRAIIVASIkUkryZIJGKI4XE5wsQ9gcIBevImQliw0N09x3gtg/ddYOmiV1KFwdsv3+IeVOy/hZXobe11QZYCUqIsY+gx56AdUpjPlpfpM+wLMttJ233YG/S13sgFhrsjjak49lZX3ros9+eVDuVUE0DCodkMo1SDnkzTiZfwOfSMdwh4skhxEiLQ1W1CMDKJRBCjCSJ1xdGComuafT1HyiaI6nh81YxpaEZXdM5eGgX+7p30Xbtt2+49vbL3vvQ937/eXVSXcxqrEoz3VeYN3261QmqTYgxjw/G1AQplNh0/SaZiCVciYTyZQaygaZZjcv37uhOzD69eXnXXw77vvyDG79RG5lCw+TpmDmToYFuqkJhcvkcQncjlUUmbyGUha5JLNshWBUhn4uTzCQxzQzJ5DDpTJpMOoXLpVGwTXTdS1WghnR6GJfHTz6XIZs3EapAQ/0MpJD8/Nmfvq/GnPUguioYStk4wnJLw8nla1W2BmdTe/uYa8CYEiDahOTAdCNjpnzpVCacjecj+3cdyV58zaKnf/nDPzx1+/dvuruudjINTc04jsORni6qa5tIJVOvlqEZCGWRyqRwGS683mryZpxUOonP48EwXATDjbhdOkJ3ER8ewO+rwi6Y6IaXqmCERHwAt9uPlcvgIEmmE9TV1OL1+PnF73/y3vMXXLL19IUtU4b6Yv0Ct2Wn+2zrUL2z6UftY64BYxYHKJSYt2OecDIJI5XK+uP96Uh/f7x5+tz6qx5e9cuvPXfoN+0+b4jGKTNQKHa/spOmabNQKJRS5M04w8lBEqlosaGGm1QmhZVLEI0NkMtlGYoOAJA347g8QbwuHW9VmIGBXhRgZmKgFOFQDflcBpfHj2mmAUU8naZ+UhOzW07l8c3f/1brmc3XnzGnabGKD4estOmBTbpCidJS91hhTOOAWDgmNStsZOIE7vjB5zd7vUHsfzFBCHyeEI1TWkimUhw8sJfZs+biKIdMMo2VSwDgMwwUinQmjTTcAERjA3gD1WX3FY0OEIlMIm8mcHurESKBCWRyeao8nmI5vjDxxDAAdTV1RIeH0HWDeCJZ1IyMyaUfWH7K5e9cYSu3EZF9iZyHbGHtirV2b1OvrdrUmO0rjHkknABylilvv+bev89k40yqncrUyfMIVTcw2HeIw4e7UCMLaAN9A1i5BFIITKtQTprhxrFy5HNZamrq8LkMfC4DIcBbFSYa7UcIkELg9YVBCAr5LEIIcmYcIQSRcIS8mUEIwaTaBnJmGtNMIRwFtk1n58uobH66iGem6sPpeqPfDg4XdA875umjN3pONE64D1AoIdqEHKgbkPs1RzectFvhCyunUH/u/KW9v+z46dk5M4eZN9GEJF+wmDPrZFLpDOnkIAhB1ipQHYzgdvvwuP1o2NhI7LyJzxfA7a1GNzx43QF0bLLZDIFAFYbLh5QSK5dFSonPW7z2uKtwnDxV/ipSWROfpziVVUqSy6URQG31JB575uELzj/lwhdVzik4tl1wKT2X8yateQen2es619FO+4kW14k3QaUdqk5/Wnd7XV6k7bdsy+9Che766S2fqq2bhu04eA0DpRxQIITETGeRQqKASGgSvoCPVDJN3izO5wNuN6rgJ2fZaCKJy1ONEKD7wngyKbzeGuRIHODy+An6vMSTcWrDtZhmjFBVPdnsMFIIDh7cx8yWuVQHAmgyRDKTYWjwCNXeau78wedXiWL8Qvvff22OR5CJhWPWWC1Zn1ATVHK8dDXroWo8hswGHUtGpOPU29CgFAgFVR4PUgjSZp4ZzbOJ9g9RyCfRpIbPV0PT5EbMjImdT5HOpIlFB9CkhuHyEvC48fpqKFgJNKmhS43G+hnomo4uNYYTA4R8PjSpURuuYzg+jCY1NCnRpCQcqCJS20RX1x7279+DBMKBIHNb5nLy9HmcOfNM6qrqWH3N1y4PCENO1QIyHAsLxsgMnXAf0Dm/U/htTSOje7+67itdQpONQojme372pdunNM5EkxpmvkAuX6CxdjJm2sTKp9ClTq5gM2XqZHLZHHY+RSqTwu3xURWqZWioD13T0DQNQ9NoaJiObaWKgtd0dE1jODFItc+PLrUyOZMik8iYOUxzmOpgPZqmURMMUlc3mbpJk9nftYcXX9rCC395nq6De3ilq5MvXHZze0C6VEiXIuIxxPz5FGPjMcAJN0HzdsxTneGY8rqC4gtX37no6+vbnlNKoQmNI30HqKmuo6a6Bo+nGkc5pFJD6JpGyjSZNWMOLt0gl86RSiXxePyk4kMAaFIjmxzGsbwYUieXcdHYOIN0qmjDh4b7qPb7CfgjSKlhZoeRQiMUrMNtDKMJSTYTIxxqQJMSQxsikc4ghSQSqMGtGWTMLLbhwetoelDqekQaenXWqwep0ji8fkwW604oAQKh2ub/VvhTIeExTSxh2bd84N5/uO/R2/9jSuMM6mubsJ0CBdsmnhxgINpPuDqCUgo7H8dtuIj2DTGcHMDrqyIxPMCDd/0TvkCI6sgkAqEwAJd/8CYM3SASmYbb5aL/yCFC/gBVgVpkSdDBetLZGFlzmJpgPelMFCk1evq6yJppzEwaicTQdEJVIRzTYsnF7+SJX/0Kr9D8PozAyde2Lsk9snvDlFxOI9wiFeqEn7A44XZtzRplhHs73fG847fyffV5x5pjO+aZ96+//VbbsfAYHlweN0opasN1OErRH+0jEq6lvmEayXiC3sFu4tF+vnP3ChqnzmTegnMJRSYBEB3opadrD5dd/RkWveN8pJD0HjpCKBwkFU+jCUk6GyVUNYl0JkoqkyVcVUU42EAyPUQqm0YKSU0wRE9/Dy6p4ZYGyizg19y0r2nn+qs/wcZtT+/ZufIPn6ySrq5aTQ5VV0/K0DbPOtEEnFgnrJQI9yLc3nnCQ5XUtVpb9wbzUhpp21bMmjaf+klT0aVO06TJGJpObHgIyzQxNB234SKfS5KOD7Hmvn+mefYpRwkfoKaukYapLVi5HB7DjdswcOku3LqLuroaDMMgGhvCzMaJhBrRpY4udQxNpy7cSCRUTc5MYRgaNaEadE2iaRJNCjRN8qWP3sof9j/Ls20bv19QjlFw1Jgu15xQAtrbEWmQOYV0+wLS8Efksn885QPS8Fm65sbQDOKxQaY2TKU21Iih62hSI5NL49IMcqkshqajSYm/qprZpyw8SvglBIJhdKmRy+QY7B4ib8YxUyZm0sStGWiyuBrq0nQ0TZLKZEhlhjA0DZemYRiSdCaNoQkMQ6JrEqkVzcGqH9zDeTPOZdHtF33CUkoTuiVETh+zQOyEz4L8QQQuNBufvOKTdZ+sn+b/4P+79tTzNc1A14zi9DDURCY7zMDQAIePHCBvWUUN0F0cOnyADT/7FpH6JoLh2uPWoRlFIeeSJi7dYDA2gEszcOkGhq6Ty2bLs6NIVXV5RqRrGpquMW3KNPJWCpdbw9AlwXAAj9/H/HNO4caP3ESmYLKx7al/nbp83ulpS9hDtunQk317LEWkEyjy2C7hLTz5r/lvDXbnfvjET/c+csNVK7/10it/JhCoQtc0jgwcQQpZ3ExBoGk6hm6gS0koXMekpubXb7QQaFLDpRtksjFy2WxR+JpOOh1DExr7u/ZgaEXBZ7JJ4ukUifQguibJZjOc2XoqZi7BaQtOob/vCLZw2LL5eTKFHEkrS4q8eO7Rrdv7tKzqLWQcmpJqLNaDTigBK1ei/OBgYufcWPl8wfzlD3vuV46KO44aRjmcNruVeHoQKQT7u/fxwwduASHQNQ1DakgpqaquwesLvG49p85exDmnn0c6E6VvsA9NyJERX9QwObJBo0kdqUnMdNE5S1G09VIItj63hW9895sc2HcYpCKZSiC9bjxuD2nLJCEKngQFoy+fkT16Tm46kYIahRNKgBBC1YGThoLfJldw5bJ5YWcK+WzivEtPmukop7xtKKVECMG6//9bhJDoUiORjiKReHwBXB7v6zd6ROC9A0cw0+nyDlgiNcgr+3ex8NyZSGRZ6LFMAoEgnkyUuzzj5FncdP2NzJk3B7fXR38ySiIZR/d5aG5o5o7/uPn2lG35EsJ2D2qW3N2ze0yWpk+4CfodONOhYHjJK003VSIRV7aZ2PTzF3/rODZyZOWzdHQkOpzivPMX8PxLW9BGyPn3h3+M7nIft/zTZp7Nua1LSKaHMNNpPnHjtUghiScH0EZIPdI/iBCSWGqgqA1AX/9hlBIoR+H3BXjiN0+SiKfYvPk5vP4AVd4qdhzaRTwZx3IcZjTO5I4ff/GnWccWZj779nHCbW3CWdImCluiWIW9B0zbHMzYVi5h56xB2ykwlDiCELJMgtvjRWqyGMZJCUJw8OAhHvq3h9i3b98x5QshGE4OsGvvTq7/wkc5ePAQCIGUkngyiUDirwohRPHZZ198lrvvuYloKg4KovE4w8NJ8nmbHQd2sf/wIQ4f6kY5UBOsZefhXezsLqYvf2j130mBqfs8hd6m3jFxwmO326OUaGtH1Az92kjK4WqVd2a4sM/62s/a71+66N3EEnG2dm6hZ+cuJAKpaZx5zrn4AwEyqRTbd3cgxNHj44zZi5k7ex679nSyfXdHsRpH0Tr3nTQ0TOFIXzdbO3+HEJKFJ7+LxoZpdO59ie1/+i8WnP5umpumEgxUI4Tgv//0W8zsELajcBzFtMaTUQr6Y/3c8Q/33qqUekVo4hUrX+j1VoUSiVBnrm0MTlGP3YbMyJGOaMRrW5aedltOn6Ps3TddffutTz/3NOFgkIXzzmLy3DlouoEQkhe3bCaTTuMLBHjngoshFisXd+ZJi2mon8KuVzp5Yc9mxP44w9vjtJ78LhoaptLX180Lf3wWLWmw8OTzaGiYRufev7C/+yXCtfUAJBNJHAfiyRiFgiKdyWGaefJ5i32HduA4ClCAekko9inp9Lty7lQi1GmVvrg54WIai0JHQ6HE2hVrdVsLBLKFQp2l2TNu+d7HnqyrmY4C/uW+r7Kva5SpyWapr5lO8+Rmzji5mXA4DOEwhEfyY0AsRmxfkZwX97zEgcRB+qKDxXxv0Xm3TG+hpbmF1jNay0VPP/UUptVP4YXd20km+0fKixXLHzFv937iR+foNsOmysddOXcqPXNfbmXbSnustiTH/GyoQKi2pja7sacx5dUDSPQCQP/QfoQQrP3xWp5++ulj3lt67vmcu+AC2tr/+VXhjyAWg2//bA2b/vxHfrfld29Y/9Lzl7Lx8Y3FC0V5HiNGDhhFt0YJt1Cuo1DIH3AF9JxXhHKJKZ3WWAr/LUVbW5tcs2KN8bUP/7u/uGxUBKBWr15d1v3RSe2NKhWNqmOwN1pOx3uvlFavXK1UVBWTUqq5aZ6qrZlRrje6da96bVvu//T97jUr1hhtbW1yrE9EvOVQKLFu+TrttZ0upXA4rFpbW1Vra6sKh8Nq9erVxwp/BKtXrn7d944iYVQZ05rmHVVvdOveMjmle2/FUZTRGBeGFUoIhKOUQgjBzSuWs3zNOq5buJDW1qLN3rZtG2u2bqX1DcrZBke9A9DS0sL69etZs3Ura6+7jrVr16LU0RZECHHce+P9xdBbjaNHnlJqxYoVSimltm7d+oajfzRK76xevbr8Xule9LXm6zjWrGSiRjTmLcd4M65KWlAakddddx0tLS3cfPPNb7qQ6667jhUrVvD000+zb98+1qxZc+xDsdI/YdIDcGg7QJZg3SCTl06jAmQxbjjKEY4JoqrozKNFp739wSG1onWNagkvVZfNvfntP8M5ARhDwR9lYhRASfgt4aXqZ1erN69qY4Dx+0jvaIjSvPyE4dUgGlFTdrAC4N0zV9wCsHrpxqd1m/UntuK/DpVCAK8l4VPty1n1wMd436ULS5nFSPXee1+/hNioNCL4UcIfjW2rl25cqwT3XrlBHLvi9xaikgigREKJiHMvOrWcoVTx2PoxznlkaWL0utFrBH9c1dq2b/2KserEX4Nx/1MFx0FJYK86x1HCPe4LNTWvV8brorVl+dpK8L6VpgFH4eCeIzAi4DdKAD09PWzbtu1Nl10pGlDRBIxC2ZSUhFwySaXfjY2NLFiwoJT/hoGVUMRaW5ZfJxRvrFpvASqOgI6ODtXR0aEADnUNlO+VgrYFCxaUnxVC0NPTU77u7e3lhk99io/c+SAfufNBXo8Ey2Df2u2fwDIYVwdccejo6FDJZPKY6XwymVQdHR3l68WLFilALV606KjnFi9apK5+aLP60qYe9Z6lS9V7li59XU348TUqfLz7f7MYJfylSik1qHapr3zno+q9729Vu3fvVr29vaqjo0MtXrRILVu2TC1btkzNmTOnTMLiRYvUP331R2Xh9/T0qJ6eHrVt27ZxW+d5M6gIE9TR0aFOO+00AoHARcfLj0QifPjDH6alpYWv33cfZ55ZNEN+X4ALVz/GOxYv5sLVjzHp7Ivo37KRZKr4mWvJL1QyKoIAgFQqRSqV2ghsBIhwEl+64SGe+M+tuFwuHn744fKzjz/2ODt27GDJx7/IzMZalr3/cWY21tK/ZSOTzi5yuH379vLzI36iIrWgIgjI5/Ps3LmTQ4cOlcPhIXaXI+FAIEAsFmPnzp3k83mmz2jG7wsw/6IrePK24odzT97WXhb+1BXfZNVXvlIuv7Gxcby69r+iIghYsmSJAJg6dSrfWfFRBRB5wWZx/xTe13gaD1z3seLmPHBq76u+c+jRIc5acAPPb3+AsxbcQHVHMf66P1fM7+3tLT9bqVpQMZGweuaPBLxebrj9bujrg6YaLlxxPRd2H6Bv35+of/55nvr1r/mv7KtHFiNXRXjytvYyCbM//SkAPjNyqK5EQGNjY8VqQUVowF+DlltXl3/v2Pg4l9xd/HjukrtX0r+lePrh0NrP8cCDD1a04EuoGA34v2D+RVfAiCYA5VkQo0Z/6f8FCxbQ09NDU1OTqqTdr7clAV37D5DOpNix8XHmX3QFl27r5D9b59G/ZSMvPfZdNjz22DEjf/v27Uf5hEpBxYwERuKBlpYWGhoa4IWXeebxR+jsO8xV7Xezc+dOtj47l+e3P1A2OwD77rmFz77nWr75q4dgxS08c8syGpuajil7w4YNMKIRTcX8iuh7xWlAIHDshxmle6XZztCjQwyfq/j0ywfgnOV881cP8el3fRBePsCq55475sgJwJVXXknvqHWjSkHFEZBKpY4hITUS2a7bsIp1G1aV7696zbt7ln7wdcvd8P2iBhCLIWYes38wbqgINRyNkhkqkZBKpdi5cydLliwpr3xeuWwZodAU4vHDbHjsMYCSWQEgujdKuGXUWltp0XlkY2eEgIroe8VpQCkqfi1KZuUdixdz5Egcu+BhYDDOlcuW8ezmzSil2L59O1ddsYyamTWo6GvNUOUJn0pqyHFQluCMac3sO9DFOxYvJhSaQnRokC1bN3H2wguoidQSjx/m2c2baWmeTt2kGWzZuulVAkbvFVeY8Km0xrwRZkxrVnNOPqt8vWvXDvZ3vcwlF19VvH75eUr5JYKOg4rr79smEt5/8MBR13UjX72UMJqcmkgtZy+8oHQp3uh0xHjjbUMAQG3tsV/OR4cGqa2tLafRGCGh4hbgRqPinPAbYXBwkOhQ8VOkRCLO3JPOZMvWTSQScYLBEDWR4/9pg0rG24qA0igfHBykJlJbJmO08KNDgyQScQByeXNc2/tm8HYhQJ298IKjNGBgsK+cOXrk10RqjyKjrraeLVs3VdQC3Gi8XQjg1NNOY/KUyQB0H+6mu7uHJ596lEsuvoqzzznrmOeffOLXR5FUqajIUTGC/7Pz/PjHPlMmq0TE/q6XqcT+VqoGqAOHB5k2OXLUzYPdxT/g96edxSOLly49hdHPlfKbpxRN0CUXX8Wpp53GX/785xIBFYdKJeAY4b/2XomE0fdKvw8cLvqJ5im1XHLxVRU9O6o4lRzBWMzdK7WvE5jABCYwgQlMYAITmMAEJjCBCfwN4X8AFtbBJLhuHx4AAAAASUVORK5CYII="}];
+
+    // =========================================================================
+    // 2. CONSTANTS & STORAGE KEYS
+    // =========================================================================
+    const LS_PROFILES = 'tms_3way_profiles_v1';
+    const LS_HISTORY  = 'tms_3way_history_v1';
+    const LS_APIKEY   = 'tms_3way_apikey_v1';
+    const API_BASE    = 'https://open.api.nexon.com/maplestorytw/v1';
+
+    // Calibrated per-unit Combat Power weights (anchored to Lv.295 Adele 38.45B live tests)
+    const CP_W = {
+      attBase: 518674,
+      strBase: 303692,
+      strFlat: 32377,
+      dexBase: 20400,
+      strPct:  2695992,
+      allPct:  3120448,
+      attPct:  13398784,
+      bossPct: 5000586,
+      critDmg: 14838707,
+      bowRatio: 349 / 373,
+    };
+
+    const GEAR_SLOTS = [
+      { slot: '武器', cat: 'wse', isWeapon: true },
+      { slot: '輔助武器', cat: 'wse' },
+      { slot: '徽章', cat: 'wse' },
+      { slot: '帽子', cat: 'armor' },
+      { slot: '上衣', cat: 'armor' },
+      { slot: '褲/裙', cat: 'armor' },
+      { slot: '鞋子', cat: 'armor' },
+      { slot: '手套', cat: 'armor' },
+      { slot: '披風', cat: 'armor' },
+      { slot: '肩膀裝飾', cat: 'armor' },
+      { slot: '臉飾', cat: 'acc' },
+      { slot: '眼飾', cat: 'acc' },
+      { slot: '耳環', cat: 'acc' },
+      { slot: '腰帶', cat: 'acc' },
+      { slot: '墜飾', cat: 'acc' },
+      { slot: '墜飾2', cat: 'acc' },
+      { slot: '戒指2', cat: 'acc' },
+      { slot: '戒指3', cat: 'acc' },
+      { slot: '戒指4', cat: 'acc' },
+      { slot: '機器心臟', cat: 'misc' },
+      { slot: '胸章', cat: 'misc' },
+      { slot: '勳章', cat: 'misc' },
+      { slot: '口袋道具', cat: 'misc' },
+      { slot: '圖騰1', cat: 'misc' },
+      { slot: '圖騰2', cat: 'misc' },
+      { slot: '圖騰3', cat: 'misc' },
+      { slot: '寶石', cat: 'misc' },
+    ];
+
+    const HEXA_MAIN_TBL = {
+      '爆擊傷害增加': [0, 0.35, 0.7, 1.05, 1.4, 2.1, 2.8, 3.5, 4.55, 5.6, 7.0],
+      'boss傷害增加': [0, 1, 2, 3, 4, 6, 8, 10, 13, 16, 20],
+      '傷害增加':     [0, 0.75, 1.5, 2.25, 3, 4.5, 6, 7.5, 9.75, 12, 15],
+      '無視防禦率增加': [0, 1, 2, 3, 4, 6, 8, 10, 13, 16, 20],
+      '攻擊力增加':   [0, 5, 10, 15, 20, 30, 40, 50, 65, 80, 100],
+      '主要屬性增加': [0, 100, 200, 300, 400, 600, 800, 1000, 1300, 1600, 2000],
+    };
+    const HEXA_SUB_TBL = {
+      '爆擊傷害增加': [0, 0.35, 0.7, 1.05, 1.4, 1.75, 2.1, 2.45, 2.8, 3.15, 3.5],
+      'boss傷害增加': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      '傷害增加':     [0, 0.75, 1.5, 2.25, 3, 3.75, 4.5, 5.25, 6, 6.75, 7.5],
+      '無視防禦率增加': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      '攻擊力增加':   [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50],
+      '主要屬性增加': [0, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000],
+    };
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const uiState = {
+      activeTab: 'overview',
+      gearCat: 'all',
+      gearCompareTarget: 1, // 1 = vs char2, 2 = vs char3, 3 = all 3 side-by-side
+      gearOnlyBigDiff: false,
+      bossPdr: 380,
+      guildIed: false,
+      fairMode: true,
+      allBonds: false,
+      isFetching: false,
+    };
+
+    let profiles = loadProfiles();
+    let historyLog = loadHistory();
+
+    function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function loadProfiles() {
+      try {
+        const raw = localStorage.getItem(LS_PROFILES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 3 && parsed[0] && parsed[0].name) {
+            return parsed.map((p) => {
+              if (!p.image && !p.imageData) {
+                const match = SEED_PROFILES.find((s) => s.name === p.name);
+                if (match) return Object.assign({}, p, { image: match.image || '', imageData: match.imageData || '' });
+              }
+              return p;
+            });
+          }
+        }
+      } catch (e) {}
+      return clone(SEED_PROFILES);
+    }
+
+    function saveProfiles() {
+      try { localStorage.setItem(LS_PROFILES, JSON.stringify(profiles)); } catch (e) {}
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(LS_HISTORY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      // Seed initial record from current profiles
+      if (SEED_PROFILES.length === 3) {
+        return [{
+          ts: SEED_PROFILES[0].fetchedAt || '2026-12-13 17:23',
+          entries: SEED_PROFILES.map((p) => ({
+            name: p.name,
+            date: p.date,
+            cp: Number(p.stats['戰鬥力'] || 0),
+            str: Number(p.stats['STR'] || 0),
+            att: Number(p.stats['攻擊力'] || 0),
+            boss: Number(p.stats['BOSS怪物傷害'] || 0),
+            crit: Number(p.stats['爆擊傷害'] || 0),
+            ied: Number(p.stats['無視防禦率'] || 0),
+          })),
+        }];
+      }
+      return [];
+    }
+
+    function saveHistory() {
+      try { localStorage.setItem(LS_HISTORY, JSON.stringify(historyLog.slice(0, 60))); } catch (e) {}
+    }
+
+    function recordHistorySnapshot() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const entries = profiles.map((p) => ({
+        name: p.name,
+        date: p.date,
+        cp: Number(p.stats['戰鬥力'] || 0),
+        str: Number(p.stats['STR'] || 0),
+        att: Number(p.stats['攻擊力'] || 0),
+        boss: Number(p.stats['BOSS怪物傷害'] || 0),
+        crit: Number(p.stats['爆擊傷害'] || 0),
+        ied: Number(p.stats['無視防禦率'] || 0),
+      }));
+      historyLog.unshift({ ts, entries });
+      saveHistory();
+    }
+
+    // =========================================================================
+    // 4. FORMATTERS & ANALYTICS ENGINE
+    // =========================================================================
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function fmtCp(val) {
+      const n = Math.round(Number(val) || 0);
+      const sign = n < 0 ? '−' : '';
+      const a = Math.abs(n);
+      const yi = Math.floor(a / 1e8);
+      const wan = Math.floor((a % 1e8) / 1e4);
+      const rem = a % 1e4;
+      if (yi > 0) return `${sign}${yi}億 ${String(wan).padStart(4, '0').replace(/^0+(?=\d)/, '')}萬${rem > 0 ? ' ' + rem : ''}`;
+      if (wan > 0) return `${sign}${wan.toLocaleString()}萬`;
+      return `${sign}${a.toLocaleString()}`;
+    }
+
+    function fmtCpShort(val) {
+      const n = Number(val) || 0;
+      const sign = n > 0 ? '+' : (n < 0 ? '−' : '');
+      const a = Math.abs(n);
+      if (a >= 1e8) return `${sign}${(a / 1e8).toFixed(2)}億`;
+      if (a >= 1e4) return `${sign}${Math.round(a / 1e4).toLocaleString()}萬`;
+      return `${sign}${Math.round(a).toLocaleString()}`;
+    }
+
+    function shortPotLine(v) {
+      if (!v) return '';
+      return v
+        .replace('物理攻擊力 ', '物')
+        .replace('魔法攻擊力 ', '魔')
+        .replace('攻擊Boss怪物時傷害 ', 'B')
+        .replace('爆擊傷害 ', '爆')
+        .replace('技能冷卻時間 ', 'CD')
+        .replace('全屬性 ', '全')
+        .replace('STR ', '力')
+        .replace('以角色等級為準每9級 ', '每9等')
+        .replace('道具掉落率 ', '掉寶')
+        .replace('楓幣獲得量 ', '楓幣');
+    }
+
+    function parseItemPot(it) {
+      const res = { strPct: 0, allPct: 0, strBase: 0, strFlat: 0, attPct: 0, attFlat: 0, boss: 0, crit: 0, cd: 0 };
+      const allLines = [...(it.p1 || []), ...(it.p2 || [])];
+      for (const v of allLines) {
+        let m;
+        if ((m = v.match(/STR \+(\d+)%/))) res.strPct += +m[1];
+        else if ((m = v.match(/全屬性 \+(\d+)%/))) res.allPct += +m[1];
+        else if ((m = v.match(/每9級 STR \+(\d+)/))) res.strBase += +m[1] * 32;
+        else if ((m = v.match(/STR \+(\d+)$/))) res.strBase += +m[1];
+        else if ((m = v.match(/物理攻擊力 \+(\d+)%/))) res.attPct += +m[1];
+        else if ((m = v.match(/物理攻擊力 \+(\d+)$/))) res.attFlat += +m[1];
+        else if ((m = v.match(/Boss怪物時傷害 \+(\d+)%/))) res.boss += +m[1];
+        else if ((m = v.match(/爆擊傷害 \+(\d+)%/))) res.crit += +m[1];
+        else if ((m = v.match(/冷卻時間 -(\d+)秒/))) res.cd += +m[1];
+      }
+      return res;
+    }
+
+    function scoreItemCp(it, isWeapon = false) {
+      if (!it) return 0;
+      const p = parseItemPot(it);
+      const bow = isWeapon ? CP_W.bowRatio : 1;
+      return (
+        (it.att || 0) * bow * CP_W.attBase
+        + p.attFlat * CP_W.attBase
+        + ((it.str || 0) + p.strBase) * CP_W.strBase
+        + p.strFlat * CP_W.strFlat
+        + (it.dex || 0) * CP_W.dexBase
+        + p.strPct * CP_W.strPct
+        + ((it.addAll || 0) + p.allPct) * CP_W.allPct
+        + p.attPct * CP_W.attPct
+        + ((it.totBoss || 0) + (it.totDmg || 0) + p.boss) * CP_W.bossPct
+        + p.crit * CP_W.critDmg
+      );
+    }
+
+    function analyzeProfile(p) {
+      const st = p.stats || {};
+      const cp = Number(st['戰鬥力'] || 0);
+      const str = Number(st['STR'] || 0);
+      const dex = Number(st['DEX'] || 0);
+      const att = Number(st['攻擊力'] || 0);
+      const dmg = Number(st['傷害'] || 0);
+      const boss = Number(st['BOSS怪物傷害'] || 0);
+      const crit = Number(st['爆擊傷害'] || 0);
+      const ied = Number(st['無視防禦率'] || 0);
+      const fd = Number(st['最終傷害'] || 0);
+      const cd = Number(st['冷卻時間減少(秒)'] || 0);
+      const drop = Number(st['道具掉落率'] || 0);
+
+      // Equipment aggregates
+      let baseAtt = 0, sfAtt = 0, etcAtt = 0, addAtt = 0, eqTotAtt = 0, eqTotStr = 0;
+      let eqAttPct = 0, eqBossPct = 0, eqCritDmg = 0, eqStrPct = 0, eqAllPct = 0;
+      const sfDist = {};
+      const itemBySlot = {};
+      for (const it of (p.items || [])) {
+        itemBySlot[it.slot] = it;
+        const sf = it.sf || 0;
+        if (sf > 0) sfDist[sf] = (sfDist[sf] || 0) + 1;
+        baseAtt += it.baseAtt || 0;
+        sfAtt += it.sfAtt || 0;
+        etcAtt += it.etcAtt || 0;
+        addAtt += it.addAtt || 0;
+        eqTotAtt += it.att || 0;
+        eqTotStr += it.str || 0;
+        const pot = parseItemPot(it);
+        eqAttPct += pot.attPct;
+        eqBossPct += pot.boss;
+        eqCritDmg += pot.crit;
+        eqStrPct += pot.strPct;
+        eqAllPct += pot.allPct;
+      }
+
+      // Set effect totals
+      let setAtt = 0, setAllStat = 0, setBoss = 0, setCrit = 0;
+      for (const se of (p.sets || [])) {
+        for (const opt of (se.opts || [])) {
+          let m;
+          if ((m = opt.match(/攻擊力 \+(\d+)/))) setAtt += +m[1];
+          if ((m = opt.match(/全屬性 \+(\d+)/))) setAllStat += +m[1];
+          if ((m = opt.match(/Boss怪物時傷害 \+(\d+)%/))) setBoss += +m[1];
+          if ((m = opt.match(/爆擊傷害 \+(\d+)%/))) setCrit += +m[1];
+        }
+      }
+
+      // Pet equip ATT
+      const petAtt = (p.pets || []).reduce((acc, x) => acc + (x.att || 0), 0);
+      const petEquipMissing = (p.pets || []).every((x) => !x.eqName);
+
+      // Familiars
+      const fam = p.fam || { main: null, slots: [], bonds: [] };
+      const slotActiveMap = {};
+      for (const s of (fam.slots || [])) slotActiveMap[s.id] = !!s.on;
+      let mainFd = 0, mainAttPct = 0;
+      if (fam.main) {
+        for (const o of (fam.main.opts || [])) {
+          if (o.name === '最終傷害 (%)') mainFd += Number(o.val || 0);
+          if (o.name === '物理攻擊力 (%)') mainAttPct += Number(o.val || 0);
+        }
+      }
+      let bondFdOn = 0, bondAttOn = 0, bondPassOn = 0;
+      let bondFdAll = 0, bondAttAll = 0, bondPassAll = 0;
+      let activeBondCount = 0, totalBondCount = (fam.bonds || []).length;
+      for (const b of (fam.bonds || [])) {
+        const isOn = slotActiveMap[b.slot] !== false;
+        if (isOn) activeBondCount++;
+        for (const o of (b.opts || [])) {
+          const v = Number(o.val || 0);
+          if (o.name === '最終傷害 (%)') { bondFdAll += v; if (isOn) bondFdOn += v; }
+          if (o.name === '物理攻擊力 (%)') { bondAttAll += v; if (isOn) bondAttOn += v; }
+          if (o.name && o.name.includes('被動技能')) { bondPassAll += v; if (isOn) bondPassOn += v; }
+        }
+      }
+      const famFdOn = mainFd + bondFdOn;
+      const famFdAll = mainFd + bondFdAll;
+
+      // HEXA Stat totals
+      let hxCrit = 0, hxBoss = 0, hxDmg = 0, hxIed = 0, hxAtt = 0, hxMain = 0;
+      for (const c of (p.hexaStats || [])) {
+        const addHx = (nm, lv, isMain) => {
+          const tbl = isMain ? HEXA_MAIN_TBL[nm] : HEXA_SUB_TBL[nm];
+          const val = tbl ? (tbl[lv] || 0) : 0;
+          if (nm === '爆擊傷害增加') hxCrit += val;
+          else if (nm === 'boss傷害增加') hxBoss += val;
+          else if (nm === '傷害增加') hxDmg += val;
+          else if (nm === '無視防禦率增加') hxIed += val;
+          else if (nm === '攻擊力增加') hxAtt += val;
+          else if (nm === '主要屬性增加') hxMain += val;
+        };
+        addHx(c.m, c.ml, true);
+        addHx(c.s1, c.s1l, false);
+        addHx(c.s2, c.s2l, false);
+      }
+
+      // Union occupied diagnostics (detect farming preset or off-stat mage/thief preset!)
+      const occ = (p.union && p.union.occupied) || [];
+      let lgStr = 0, lgAtt = 0, lgBoss = 0, lgCrit = 0, lgIed = 0, lgNormal = 0, lgIntLuk = 0;
+      for (const line of occ) {
+        let m;
+        if ((m = line.match(/增加STR (\d+)/))) lgStr += +m[1];
+        if ((m = line.match(/增加攻擊力 (\d+)/))) lgAtt += +m[1];
+        if ((m = line.match(/BOSS怪物時傷害 (\d+)%/))) lgBoss += +m[1];
+        if ((m = line.match(/一般怪物時傷害 (\d+)%/))) lgNormal += +m[1];
+        if ((m = line.match(/爆擊傷害 ([\d.]+)%/))) lgCrit += +m[1];
+        if ((m = line.match(/無視防禦率 (\d+)%/))) lgIed += +m[1];
+        if ((m = line.match(/增加(?:INT|LUK) (\d+)/))) lgIntLuk += +m[1];
+      }
+
+      // Links breakdown (panel vs combat-only)
+      const linkMap = {};
+      for (const lk of (p.links || [])) linkMap[lk.name] = lk.lv;
+      const hasKain = linkMap['事前準備'] || 0;
+      const moxuanLv = linkMap['無我'] || 0;
+      const combatLinkBurst = (hasKain >= 3 ? 22 : hasKain === 2 ? 17 : 0) + (moxuanLv >= 3 ? 18 : moxuanLv === 2 ? 12 : 0);
+      const combatLinkDpm   = (hasKain >= 3 ? 11 : hasKain === 2 ? 8.5 : 0) + (moxuanLv >= 3 ? 18 : moxuanLv === 2 ? 12 : 0);
+
+      // Estimate total ATT% (equip + active familiar bond + class 10% + soul/misc 6%)
+      const estAttPctOn = eqAttPct + mainAttPct + bondAttOn + 16;
+      const estAttBase = att / (1 + estAttPctOn / 100);
+
+      // Detect warnings / flags
+      const flags = [];
+      if (drop >= 150) flags.push({ type: 'warn', text: `疑穿掉寶裝 (${drop}%)` });
+      if (lgBoss < 40) flags.push({ type: 'warn', text: `戰地B傷 ${lgBoss}% (非40%)` });
+      if (lgStr < 75 || lgAtt < 15) flags.push({ type: 'warn', text: `戰地力/攻未滿 (${lgStr}/${lgAtt})` });
+      if (activeBondCount < totalBondCount) flags.push({ type: 'info', text: `羈絆 ${activeBondCount}/${totalBondCount} 格開啟` });
+      if (petEquipMissing) flags.push({ type: 'muted', text: '寵裝穿伺服器共通欄(API不顯示)' });
+
+      // Estimate clean max-skill CritDmg (normalize whether 實用會心+8% / 凱內+6% / 戰鬥命令+1% were active in town snapshot)
+      // Known non-skill CritDmg = eqCritDmg + setCrit + champs*3 + lgCrit + 4 (artifact) + hyperCrit + hxCrit + 18 (union blocks)
+      const hyperMap = {};
+      for (const h of (p.hyper || [])) hyperMap[h.t] = h.lv;
+      const champCount = ((p.union && p.union.champs) || []).filter((g) => g === 'SSS').length;
+      const cpCritClean = eqCritDmg + setCrit + champCount * 3 + lgCrit + 4 + (hyperMap['爆擊傷害'] || 0) + hxCrit + 18;
+      // In real bossing, all Adeles have 42% skill crit (10 mem + 16 expert + 8 decent SE + 8/6 kinesis -> unified +42%)
+      const bossCritClean = cpCritClean + 42;
+
+      return {
+        p, cp, str, dex, att, dmg, boss, crit, ied, fd, cd, drop,
+        baseAtt, sfAtt, etcAtt, addAtt, eqTotAtt, eqTotStr,
+        eqAttPct, eqBossPct, eqCritDmg, eqStrPct, eqAllPct,
+        sfDist, itemBySlot,
+        setAtt, setAllStat, setBoss, setCrit,
+        petAtt, petEquipMissing,
+        fam, slotActiveMap, mainFd, mainAttPct,
+        bondFdOn, bondAttOn, bondPassOn,
+        bondFdAll, bondAttAll, bondPassAll,
+        famFdOn, famFdAll, activeBondCount, totalBondCount,
+        hxCrit, hxBoss, hxDmg, hxIed, hxAtt, hxMain,
+        hyperMap, champCount,
+        lgStr, lgAtt, lgBoss, lgCrit, lgIed, lgNormal, lgIntLuk,
+        linkMap, combatLinkBurst, combatLinkDpm,
+        estAttPctOn, estAttBase, cpCritClean, bossCritClean,
+        flags,
+      };
+    }
+
+    function evalRealBoss(a, opts) {
+      const { bossPdr, guildIed, fairMode, allBonds } = opts;
+      // Adjust for fairMode (fix forgotten Legion STR/ATT/Boss if < max) and allBonds (turn on already-slotted bonds)
+      const addLgStr = fairMode ? Math.max(0, 75 - a.lgStr) : 0;
+      const addLgAtt = fairMode ? Math.max(0, 15 - a.lgAtt) : 0;
+      const addLgBoss = fairMode ? Math.max(0, 40 - a.lgBoss) : 0;
+      const addLgIed = fairMode ? Math.max(0, 40 - a.lgIed) : 0;
+
+      const addBondFd = allBonds ? (a.bondFdAll - a.bondFdOn) : 0;
+      const addBondAttPct = allBonds ? (a.bondAttAll - a.bondAttOn) : 0;
+
+      // Also detect if snapshot had heavy temporary boss buffs active (like 丁云朵 12/10 B=697/Dmg=141) -> cap/normalize?
+      // Better: compute directly from snapshot + fairMode deltas, and show exact effective pools clearly!
+      const effStr = a.str + addLgStr * 9.35 + 120 * 9.35; // +120 common buff STR
+      const effStat = 4 * effStr + a.dex;
+
+      const effAttBase = a.estAttBase + addLgAtt;
+      const effAttPct = a.estAttPctOn + addBondAttPct;
+      const attBurst = (effAttBase + 370) * (1 + (effAttPct + 95) / 100); // 規範6 +85% + 永續6 +10%
+      const attDpm   = (effAttBase + 270) * (1 + (effAttPct + 10) / 100); // 永續6 +10%
+
+      const baseDmgBoss = a.dmg + a.boss + addLgBoss;
+      const dmgBurst = 1 + (baseDmgBoss + 302 + a.combatLinkBurst) / 100;
+      const dmgDpm   = 1 + (baseDmgBoss + 245 + a.combatLinkDpm) / 100;
+
+      const critM = 1.35 + (a.bossCritClean + 35) / 100;
+      const famM = 1 + (a.famFdOn + addBondFd) / 100;
+
+      let iedRem = (1 - a.ied / 100) * (1 - 0.09) * (1 - 0.10) * (1 - 0.15); // 冒險法9% + 死亡標記10% + 核心15%
+      if (addLgIed > 0) iedRem *= (1 - addLgIed / 100) / (1 - a.lgIed / 100);
+      if (guildIed) iedRem *= 0.70;
+      const iedM = Math.max(0.01, 1 - (bossPdr / 100) * iedRem);
+
+      const burst = effStat * attBurst * dmgBurst * critM * famM * iedM;
+      const dpm   = effStat * attDpm   * dmgDpm   * critM * famM * iedM;
+
+      // Estimated adjusted CP (if fairMode / allBonds adds to CP)
+      const cpStatR = (4 * (a.str + addLgStr * 9.35) + a.dex) / Math.max(1, 4 * a.str + a.dex);
+      const cpAttR  = ((effAttBase - 835) * (1 + (effAttPct - 10) / 100)) / Math.max(1, (a.estAttBase - 835) * (1 + (a.estAttPctOn - 10) / 100));
+      const cpDmgR  = (1 + Math.max(0, a.dmg + a.boss - 71 + addLgBoss) / 100) / Math.max(1, 1 + Math.max(0, a.dmg + a.boss - 71) / 100);
+      const cpFamR  = (1 + (a.famFdOn + addBondFd) / 100) / (1 + a.famFdOn / 100);
+      const adjCp   = Math.round(a.cp * cpStatR * cpAttR * cpDmgR * cpFamR);
+
+      return {
+        burst, dpm, effStat, attBurst, attDpm, dmgBurst, dmgDpm, critM, famM, iedM,
+        effIedPct: (1 - iedRem) * 100,
+        famFdTotal: a.famFdOn + addBondFd,
+        effAttPct,
+        adjCp,
+        wasAdjusted: addLgStr > 0 || addLgAtt > 0 || addLgBoss > 0 || addBondFd > 0 || addBondAttPct > 0,
+      };
+    }
+
+    // =========================================================================
+    // 5. LIVE NEXON OPENAPI FETCHER (DIRECT CORS)
+    // =========================================================================
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function getRecentDatesTW(count = 6) {
+      // Taiwan is UTC+8; Nexon API daily snapshots available for yesterday and earlier
+      const nowTW = new Date(Date.now() + 8 * 3600 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const dates = [];
+      for (let i = 1; i <= count; i++) {
+        const dt = new Date(nowTW.getTime() - i * 86400 * 1000);
+        dates.push(`${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`);
+      }
+      return dates;
+    }
+
+    async function apiGet(apiKey, path, params) {
+      const qs = new URLSearchParams(params).toString();
+      const url = `${API_BASE}${path}?${qs}`;
+      const resp = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'x-nxopen-api-key': apiKey,
+          'Accept': 'application/json',
+        },
+      });
+      if (!resp.ok) {
+        let msg = `HTTP ${resp.status}`;
+        try {
+          const j = await resp.json();
+          if (j && j.error && j.error.message) msg += ` (${j.error.name}: ${j.error.message})`;
+        } catch (e) {}
+        throw new Error(msg);
+      }
+      return resp.json();
+    }
+
+    function compactFromRaw(raw, fallbackRaw, dateLabel) {
+      const fb = fallbackRaw || raw;
+      const b = fb.basic || {};
+      const sm = {};
+      for (const x of (raw.stat?.final_stat || [])) sm[x.stat_name] = x.stat_value;
+      const keep = ['戰鬥力','STR','DEX','攻擊力','傷害','BOSS怪物傷害','爆擊傷害','無視防禦率','最終傷害','冷卻時間減少(秒)','道具掉落率','楓幣獲得量'];
+      const stats = {};
+      keep.forEach((k) => { stats[k] = sm[k] ?? null; });
+
+      const items = (raw.item_equipment?.item_equipment || []).map((it) => {
+        const tot = it.item_total_option || {};
+        const base = it.item_base_option || {};
+        const sfOpt = it.item_starforce_option || {};
+        const etc = it.item_etc_option || {};
+        const add = it.item_add_option || {};
+        const obj = {
+          slot: it.item_equipment_slot,
+          name: it.item_name,
+          sf: +(it.starforce || 0),
+          ringLv: +(it.special_ring_level || 0),
+          att: +(tot.attack_power || 0),
+          baseAtt: +(base.attack_power || 0),
+          sfAtt: +(sfOpt.attack_power || 0),
+          etcAtt: +(etc.attack_power || 0),
+          addAtt: +(add.attack_power || 0),
+          str: +(tot.str || 0),
+          dex: +(tot.dex || 0),
+          addStr: +(add.str || 0),
+          addAll: +(add.all_stat || 0),
+          addBoss: +(add.boss_damage || 0),
+          addDmg: +(add.damage || 0),
+          totBoss: +(tot.boss_damage || 0),
+          totDmg: +(tot.damage || 0),
+          p1: [it.potential_option_1, it.potential_option_2, it.potential_option_3].filter(Boolean),
+          p2: [it.additional_potential_option_1, it.additional_potential_option_2, it.additional_potential_option_3].filter(Boolean),
+        };
+        return obj;
+      });
+
+      const sets = (raw.set_effect?.set_effect || []).map((se) => ({
+        name: se.set_name,
+        count: +(se.total_set_count || 0),
+        opts: (se.set_effect_info || []).map((x) => x.set_option).filter(Boolean),
+      }));
+
+      const pe = raw.pet_equipment || {};
+      const pets = [1, 2, 3].map((i) => {
+        const eq = pe[`pet_${i}_equipment`] || {};
+        const att = (eq.item_option || []).filter((o) => o.option_type === '攻擊力').reduce((s, o) => s + +(o.option_value || 0), 0);
+        const pots = (pe[`pet_${i}_potential`] || []).filter((x) => x.potential_type).map((x) => `${x.potential_type}+${x.potential_increase1}`);
+        return { name: pe[`pet_${i}_name`] || null, eqName: eq.item_name || null, att, pots };
+      });
+
+      const syms = (raw.symbol_equipment?.symbol || []).map((s) => ({
+        name: s.symbol_name, lv: +(s.symbol_level || 0), str: +(s.symbol_str || 0),
+      }));
+
+      const famRaw = raw.familiar || {};
+      const fSlots = (famRaw.familiar_link_slot || []).map((x) => ({
+        id: x.slot_id, name: x.familiar_name, on: x.active_flag === 'true', exp: x.expire_date,
+      }));
+      let fMain = null;
+      const fBonds = [];
+      for (const f of (famRaw.familiar_info || [])) {
+        const opts = (f.option || []).map((o) => ({ name: o.option_name, val: o.option_value }));
+        if (f.summoned_flag === 'true') fMain = { name: f.familiar_name, special: f.familiar_special_flag === 'true', opts };
+        if (f.familiar_state === 'linked') fBonds.push({ slot: f.slot_id, name: f.familiar_name, special: f.familiar_special_flag === 'true', opts });
+      }
+
+      const hxRaw = fb.hexamatrix_stat || {};
+      const hxCores = ['character_hexa_stat_core', 'character_hexa_stat_core_2', 'character_hexa_stat_core_3']
+        .map((k) => (hxRaw[k] && hxRaw[k][0]) || null)
+        .filter(Boolean)
+        .map((c) => ({
+          m: c.main_stat_name, ml: +(c.main_stat_level || 0),
+          s1: c.sub_stat_name_1, s1l: +(c.sub_stat_level_1 || 0),
+          s2: c.sub_stat_name_2, s2l: +(c.sub_stat_level_2 || 0),
+        }));
+      const hxSk = fb.hexamatrix?.character_hexa_core_equipment || [];
+      const hxMax = hxSk.filter((c) => +(c.hexa_core_level || 0) >= 30).length;
+
+      const hs = raw.hyper_stat || {};
+      const pno = hs.use_preset_no || '1';
+      const hyper = (hs[`hyper_stat_preset_${pno}`] || [])
+        .filter((x) => +(x.stat_level || 0) > 0)
+        .map((x) => ({ t: x.stat_type, lv: +(x.stat_level || 0) }));
+
+      const ability = (fb.ability?.ability_info || []).map((a) => a.ability_value);
+      const links = (raw.link_skill?.character_link_skill || []).map((x) => ({ name: x.skill_name, lv: +(x.skill_level || 0) }));
+
+      const un = fb.union || {};
+      const uc = fb.union_champion?.union_champion || [];
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const fetchedAt = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      return {
+        name: b.character_name || '',
+        world: b.world_name || '',
+        cls: b.character_class || '',
+        level: +(b.character_level || 0),
+        guild: b.character_guild_name || '',
+        image: b.character_image || '',
+        date: dateLabel,
+        fetchedAt,
+        stats,
+        title: raw.item_equipment?.title?.title_name || '',
+        items, sets, pets, syms,
+        fam: { main: fMain, slots: fSlots, bonds: fBonds },
+        hexaStats: hxCores,
+        hexaSkills: { total: hxSk.length, maxed: hxMax },
+        hyper, ability, links,
+        union: {
+          level: +(un.union_level || 0),
+          artifactLv: +(un.union_artifact_level || 0),
+          champs: uc.map((c) => c.champion_grade),
+          occupied: raw.union_raider?.union_occupied_stat || [],
+        },
+      };
+    }
+
+    async function fetchOneCharacter(apiKey, name, mode, onStep) {
+      onStep(`查詢 ${name} OCID...`);
+      const idRes = await apiGet(apiKey, '/id', { character_name: name });
+      const ocid = idRes.ocid;
+      await sleep(220);
+
+      let chosenDate = null;
+      let bestCp = -1;
+      if (mode === 'auto7d') {
+        const candidates = [null, ...getRecentDatesTW(6)];
+        for (let i = 0; i < candidates.length; i++) {
+          const dt = candidates[i];
+          onStep(`掃描 ${name} 近 7 天最高戰力 (${dt || 'LIVE'}, ${i + 1}/${candidates.length})...`);
+          try {
+            const st = await apiGet(apiKey, '/character/stat', dt ? { ocid, date: dt } : { ocid });
+            const cpObj = (st.final_stat || []).find((x) => x.stat_name === '戰鬥力');
+            const cp = Number(cpObj ? cpObj.stat_value : 0);
+            if (cp > bestCp) { bestCp = cp; chosenDate = dt; }
+          } catch (e) {}
+          await sleep(220);
+        }
+      }
+
+      const params = chosenDate ? { ocid, date: chosenDate } : { ocid };
+      const endpoints = [
+        ['basic', '/character/basic'],
+        ['stat', '/character/stat'],
+        ['hyper_stat', '/character/hyper-stat'],
+        ['ability', '/character/ability'],
+        ['item_equipment', '/character/item-equipment'],
+        ['symbol_equipment', '/character/symbol-equipment'],
+        ['set_effect', '/character/set-effect'],
+        ['link_skill', '/character/link-skill'],
+        ['hexamatrix', '/character/hexamatrix'],
+        ['hexamatrix_stat', '/character/hexamatrix-stat'],
+        ['pet_equipment', '/character/pet-equipment'],
+        ['union', '/user/union'],
+        ['union_raider', '/user/union-raider'],
+        ['union_artifact', '/user/union-artifact'],
+        ['union_champion', '/user/union-champion'],
+        ['familiar', '/character/familiar'],
+      ];
+
+      const raw = {};
+      for (let i = 0; i < endpoints.length; i++) {
+        const [k, ep] = endpoints[i];
+        onStep(`抓取 ${name} (${chosenDate || 'LIVE'})：${k} (${i + 1}/${endpoints.length})...`);
+        try {
+          raw[k] = await apiGet(apiKey, ep, params);
+        } catch (e) {
+          raw[k] = {};
+        }
+        await sleep(220);
+      }
+      const dateLabel = chosenDate || `LIVE (${new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10)})`;
+      const prof = compactFromRaw(raw, raw, dateLabel);
+      if (prof.image) {
+        try {
+          const imgResp = await fetch(prof.image);
+          if (imgResp.ok) {
+            const blob = await imgResp.blob();
+            prof.imageData = await new Promise((resolve) => {
+              const r = new FileReader();
+              r.onloadend = () => resolve(typeof r.result === 'string' ? r.result : '');
+              r.onerror = () => resolve('');
+              r.readAsDataURL(blob);
+            });
+          }
+        } catch (e) {}
+      }
+      return prof;
+    }
+
+    async function runRefresh(indices) {
+      if (uiState.isFetching) return;
+      const apiKey = document.getElementById('in-api-key').value.trim();
+      const errBox = document.getElementById('sync-error-box');
+      errBox.classList.add('hidden');
+      errBox.innerHTML = '';
+
+      if (!apiKey) {
+        errBox.innerHTML = '請先在上方貼上你的 <strong>NEXON OpenAPI Key</strong>（僅存於本機瀏覽器，不會外傳），再按更新！';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      try { localStorage.setItem(LS_APIKEY, apiKey); } catch (e) {}
+
+      const mode = document.getElementById('sel-fetch-mode').value;
+      const names = [0, 1, 2].map((i) => document.getElementById(`in-name-${i}`).value.trim());
+      for (const idx of indices) {
+        if (!names[idx]) {
+          errBox.innerHTML = `角色 ${idx + 1} 名稱不能為空。`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+      }
+
+      uiState.isFetching = true;
+      const bar = document.getElementById('sync-status-bar');
+      const txt = document.getElementById('sync-status-text');
+      const pct = document.getElementById('sync-status-pct');
+      const fill = document.getElementById('sync-progress-fill');
+      const btnAll = document.getElementById('btn-refresh-all');
+      btnAll.disabled = true;
+      btnAll.classList.add('opacity-50');
+      bar.classList.remove('hidden');
+
+      const totalSteps = indices.length * (mode === 'auto7d' ? 24 : 17);
+      let doneSteps = 0;
+      const errors = [];
+
+      for (const idx of indices) {
+        try {
+          const updated = await fetchOneCharacter(apiKey, names[idx], mode, (msg) => {
+            doneSteps++;
+            const p = Math.min(99, Math.round((doneSteps / totalSteps) * 100));
+            txt.textContent = msg;
+            pct.textContent = `${p}%`;
+            fill.style.width = `${p}%`;
+          });
+          profiles[idx] = updated;
+          saveProfiles();
+          renderAll();
+        } catch (e) {
+          errors.push(`「${names[idx]}」更新失敗：${e.message}`);
+        }
+      }
+
+      if (errors.length === 0) {
+        recordHistorySnapshot();
+        txt.textContent = `全部更新完成！已儲存最新快照至本機瀏覽器。`;
+        pct.textContent = '100%';
+        fill.style.width = '100%';
+        setTimeout(() => bar.classList.add('hidden'), 2500);
+      } else {
+        bar.classList.add('hidden');
+        const isFetchBlock = errors.some((x) => /Failed to fetch|NetworkError|Load failed/i.test(x));
+        errBox.innerHTML = errors.map((e) => `<div>• ${esc(e)}</div>`).join('') + (isFetchBlock
+          ? `<div class="pt-1 text-[var(--foreground)]">💡 <strong>提示</strong>：若你目前是在預覽窗格內點擊，安全沙盒可能阻擋外部 API 連線；請將此 <code>.html</code> 檔案下載／另存到電腦本機，再用 Chrome / Edge 直接雙擊開啟，即可 100% 正常直連 NEXON OpenAPI 一鍵更新！</div>`
+          : '');
+        errBox.classList.remove('hidden');
+      }
+
+      btnAll.disabled = false;
+      btnAll.classList.remove('opacity-50');
+      uiState.isFetching = false;
+      renderAll();
+    }
+
+    // =========================================================================
+    // 6. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      const analyzed = profiles.map(analyzeProfile);
+      const simOpts = {
+        bossPdr: uiState.bossPdr,
+        guildIed: uiState.guildIed,
+        fairMode: uiState.fairMode,
+        allBonds: uiState.allBonds,
+      };
+      const sims = analyzed.map((a) => evalRealBoss(a, simOpts));
+
+      document.getElementById('lbl-last-sync').textContent = `最新快照：${profiles[0]?.fetchedAt || '—'}`;
+      renderHeroCards(analyzed, sims);
+      renderOverview(analyzed, sims);
+      renderGear(analyzed);
+      renderSystems(analyzed);
+      renderUpgrades(analyzed, sims);
+      renderHistory();
+    }
+
+    window.__avErr = function(img, initial) {
+      if (img.dataset && img.dataset.fb && img.src !== img.dataset.fb) {
+        img.src = img.dataset.fb;
+        img.dataset.fb = '';
+        return;
+      }
+      img.style.display = 'none';
+      const parent = img.parentElement;
+      if (parent && !parent.querySelector('.av-fallback')) {
+        const sp = document.createElement('span');
+        sp.className = 'av-fallback font-bold text-[var(--muted-foreground)]';
+        sp.style.fontSize = img.dataset.size === 'sm' ? '12px' : '20px';
+        sp.textContent = initial || '?';
+        parent.appendChild(sp);
+      }
+    };
+
+    function renderAvatarHtml(p, size = 'lg') {
+      const initial = esc((p && p.name ? p.name.slice(0, 1) : '?'));
+      // Prefer offline-safe embedded dataUri so mobile WebViews / strict CSP always render instantly
+      const src = (p && p.imageData) ? p.imageData : (p && p.image ? p.image : '');
+      const fallbackUrl = (p && p.image && p.image !== src) ? p.image : '';
+      if (size === 'sm') {
+        if (!src) {
+          return `<span class="inline-flex items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--muted-foreground)] shrink-0" style="width:26px;height:26px;min-width:26px;">${initial}</span>`;
+        }
+        return `<span class="inline-flex items-center justify-center rounded-md border border-[var(--border)] bg-[var(--background)] overflow-hidden shrink-0" style="width:28px;height:28px;min-width:28px;"><img src="${esc(src)}" alt="${esc(p.name || '')}" width="34" height="34" data-size="sm" ${fallbackUrl ? `data-fb="${esc(fallbackUrl)}"` : ''} style="display:block;width:34px;height:34px;max-width:none;object-fit:contain;image-rendering:pixelated;" onerror="window.__avErr(this,'${initial}')" /></span>`;
+      }
+      if (!src) {
+        return `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center justify-center text-xl font-bold text-[var(--muted-foreground)] shrink-0" style="width:76px;height:76px;min-width:76px;">${initial}</div>`;
+      }
+      return `
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center justify-center overflow-hidden shrink-0" style="width:76px;height:76px;min-width:76px;">
+          <img src="${esc(src)}" alt="${esc(p.name || '')}" width="84" height="84" data-size="lg" ${fallbackUrl ? `data-fb="${esc(fallbackUrl)}"` : ''} style="display:block;width:84px;height:84px;max-width:none;object-fit:contain;image-rendering:pixelated;" onerror="window.__avErr(this,'${initial}')" />
+        </div>
+      `;
+    }
+
+    function renderHeroCards(analyzed, sims) {
+      const base = analyzed[0];
+      const baseSim = sims[0];
+      const accents = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'];
+      const roles = ['我方基準', '對照組 A', '對照組 B'];
+
+      document.getElementById('hero-cards').innerHTML = analyzed.map((a, idx) => {
+        const s = sims[idx];
+        const showCp = (uiState.fairMode || uiState.allBonds) && s.wasAdjusted ? s.adjCp : a.cp;
+        const cpDiff = showCp - ((uiState.fairMode || uiState.allBonds) && baseSim.wasAdjusted ? baseSim.adjCp : base.cp);
+        const cpDiffPct = base.cp > 0 ? (cpDiff / ((uiState.fairMode || uiState.allBonds) && baseSim.wasAdjusted ? baseSim.adjCp : base.cp)) * 100 : 0;
+
+        const w40Ratio = idx === 0 ? 1 : (0.4 * (s.burst / baseSim.burst) + 0.6 * (s.dpm / baseSim.dpm));
+        const w40DiffPct = (w40Ratio - 1) * 100;
+
+        const diffBadge = idx === 0
+          ? `<span class="text-xs font-mono px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">基準 100%</span>`
+          : `<span class="text-xs font-mono font-semibold px-2 py-0.5 rounded ${cpDiff >= 0 ? 'text-[var(--warning)]' : 'text-[var(--success)]'} bg-[var(--background)] border border-[var(--border)]">${fmtCpShort(cpDiff)} (${cpDiffPct >= 0 ? '+' : ''}${cpDiffPct.toFixed(2)}%)</span>`;
+
+        const dpsBadge = idx === 0
+          ? `<span class="font-mono font-bold text-[var(--foreground)]">100.0%（基準）</span>`
+          : `<span class="font-mono font-bold ${w40DiffPct > 0.3 ? 'text-[var(--warning)]' : w40DiffPct < -0.3 ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">${w40DiffPct >= 0 ? '+' : ''}${w40DiffPct.toFixed(2)}% ${Math.abs(w40DiffPct) <= 0.5 ? '（平手）' : w40DiffPct > 0 ? '（對方較高）' : '（我方領先）'}</span>`;
+
+        const flagHtml = a.flags.length
+          ? `<div class="flex flex-wrap gap-1 pt-1">${a.flags.map((f) => `<span class="text-xs px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] ${f.type === 'warn' ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)]'}">${esc(f.text)}</span>`).join('')}</div>`
+          : '';
+
+        return `
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2.5" style="border-top: 3px solid ${accents[idx]}">
+            <div class="flex items-center gap-3">
+              ${renderAvatarHtml(a.p, 'lg')}
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-xs font-semibold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${roles[idx]}</span>
+                  <span class="text-xs font-mono px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] shrink-0">${esc(a.p.date)}</span>
+                </div>
+                <h2 class="text-base font-bold text-[var(--foreground)] truncate">${esc(a.p.name)}</h2>
+                <div class="text-xs text-[var(--muted-foreground)] truncate">
+                  Lv.${a.p.level} ${esc(a.p.cls)}・${esc(a.p.world)}${a.p.guild ? '・' + esc(a.p.guild) : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs text-[var(--muted-foreground)]">${(uiState.fairMode || uiState.allBonds) && s.wasAdjusted ? '對齊後預估戰力' : '快照戰鬥力'}</span>
+                ${diffBadge}
+              </div>
+              <div class="text-xl font-bold font-mono tabular-nums text-[var(--foreground)]">${fmtCp(showCp)}</div>
+              ${(uiState.fairMode || uiState.allBonds) && s.wasAdjusted ? `<div class="text-xs font-mono text-[var(--muted-foreground)]">原快照：${fmtCp(a.cp)}</div>` : ''}
+            </div>
+
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 flex items-center justify-between gap-2 text-xs">
+              <span class="text-[var(--muted-foreground)]">${uiState.bossPdr}防 實戰(40爆/60平)</span>
+              ${dpsBadge}
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 text-xs">
+              <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+                <div class="text-[var(--muted-foreground)]">總 STR</div>
+                <div class="font-mono font-semibold tabular-nums">${a.str.toLocaleString()}</div>
+              </div>
+              <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+                <div class="text-[var(--muted-foreground)]">面板攻</div>
+                <div class="font-mono font-semibold tabular-nums">${a.att.toLocaleString()}</div>
+              </div>
+              <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+                <div class="text-[var(--muted-foreground)]">萌獸終傷</div>
+                <div class="font-mono font-semibold tabular-nums">${s.famFdTotal}%</div>
+              </div>
+              <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+                <div class="text-[var(--muted-foreground)]">傷+B</div>
+                <div class="font-mono font-semibold tabular-nums">${(a.dmg + a.boss).toFixed(0)}%</div>
+              </div>
+              <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+                <div class="text-[var(--muted-foreground)]">滿技爆傷</div>
+                <div class="font-mono font-semibold tabular-nums">${a.bossCritClean.toFixed(2)}%</div>
+              </div>
+              <div class="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1">
+                <div class="text-[var(--muted-foreground)]">無視 / CD</div>
+                <div class="font-mono font-semibold tabular-nums">${a.ied.toFixed(2)}% / -${a.cd}s</div>
+              </div>
+            </div>
+            ${flagHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOverview(analyzed, sims) {
+      const b = analyzed[0];
+      const bs = sims[0];
+
+      const pctCell = (ratio, idx) => {
+        if (idx === 0) return '<span class="font-mono text-[var(--muted-foreground)]">基準</span>';
+        const d = (ratio - 1) * 100;
+        const cls = d > 0.3 ? 'text-[var(--warning)] font-semibold' : d < -0.3 ? 'text-[var(--success)] font-semibold' : 'text-[var(--muted-foreground)]';
+        return `<span class="font-mono tabular-nums ${cls}">${d >= 0 ? '+' : ''}${d.toFixed(2)}%</span>`;
+      };
+
+      const rows = [
+        {
+          label: '有效主副屬 (4×STR+DEX)',
+          vals: analyzed.map((a, i) => `${Math.round(sims[i].effStat).toLocaleString()}`),
+          ratios: sims.map((s) => s.effStat / bs.effStat),
+        },
+        {
+          label: '爆發總攻 (含規範6 +85%)',
+          vals: sims.map((s) => `${Math.round(s.attBurst).toLocaleString()} (${s.effAttPct}%)`),
+          ratios: sims.map((s) => s.attBurst / bs.attBurst),
+        },
+        {
+          label: '平砍總攻 (含永續6 +10%)',
+          vals: sims.map((s) => `${Math.round(s.attDpm).toLocaleString()}`),
+          ratios: sims.map((s) => s.attDpm / bs.attDpm),
+        },
+        {
+          label: '爆發 傷+B 倍率 (含傳授)',
+          vals: sims.map((s) => `×${s.dmgBurst.toFixed(2)}`),
+          ratios: sims.map((s) => s.dmgBurst / bs.dmgBurst),
+        },
+        {
+          label: '平砍 傷+B 倍率 (含傳授)',
+          vals: sims.map((s) => `×${s.dmgDpm.toFixed(2)}`),
+          ratios: sims.map((s) => s.dmgDpm / bs.dmgDpm),
+        },
+        {
+          label: '滿技爆傷倍率 (統一含會心)',
+          vals: analyzed.map((a, i) => `${a.bossCritClean.toFixed(2)}% (×${sims[i].critM.toFixed(3)})`),
+          ratios: sims.map((s) => s.critM / bs.critM),
+        },
+        {
+          label: '萌獸＋羈絆終傷池',
+          vals: sims.map((s) => `+${s.famFdTotal}% (×${s.famM.toFixed(2)})`),
+          ratios: sims.map((s) => s.famM / bs.famM),
+        },
+        {
+          label: `實戰有效無視 (${uiState.bossPdr}防王)`,
+          vals: sims.map((s) => `${s.effIedPct.toFixed(2)}% (傷率 ${(s.iedM * 100).toFixed(2)}%)`),
+          ratios: sims.map((s) => s.iedM / bs.iedM),
+        },
+      ];
+
+      const summaryRows = [
+        {
+          label: '🔥 爆發期間總傷害（含規範 6）',
+          ratios: sims.map((s) => s.burst / bs.burst),
+        },
+        {
+          label: '⚔️ 平砍期間總傷害（無規範）',
+          ratios: sims.map((s) => s.dpm / bs.dpm),
+        },
+        {
+          label: '🏆 綜合實戰加權（40% 爆發 / 60% 平砍）',
+          ratios: sims.map((s) => 0.4 * (s.burst / bs.burst) + 0.6 * (s.dpm / bs.dpm)),
+          highlight: true,
+        },
+      ];
+
+      // Gear ATT decomposition chart
+      const maxAttSum = Math.max(...analyzed.map((a) => a.eqTotAtt + a.setAtt + a.petAtt), 1);
+      const attBars = analyzed.map((a, idx) => {
+        const tot = a.eqTotAtt + a.setAtt + a.petAtt;
+        const sfStr = Object.entries(a.sfDist).sort((x, y) => +y[0] - +x[0]).map(([k, v]) => `${k}★×${v}`).join('・');
+        return `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="inline-flex items-center gap-1.5 font-bold text-[var(--foreground)]">${renderAvatarHtml(a.p, 'sm')}<span>${esc(a.p.name)}</span></div>
+              <span class="font-mono text-[var(--muted-foreground)]">${sfStr || '—'}</span>
+            </div>
+            <div class="w-full h-3 rounded-full bar-track overflow-hidden flex">
+              <div style="width:${(a.baseAtt / maxAttSum * 100).toFixed(1)}%; background: var(--chart-5)" title="白值 ${a.baseAtt}"></div>
+              <div style="width:${(a.sfAtt / maxAttSum * 100).toFixed(1)}%; background: var(--chart-1)" title="星力 ${a.sfAtt}"></div>
+              <div style="width:${(a.etcAtt / maxAttSum * 100).toFixed(1)}%; background: var(--chart-2)" title="捲軸 ${a.etcAtt}"></div>
+              <div style="width:${(a.addAtt / maxAttSum * 100).toFixed(1)}%; background: var(--chart-4)" title="星火 ${a.addAtt}"></div>
+              <div style="width:${(a.setAtt / maxAttSum * 100).toFixed(1)}%; background: var(--chart-3)" title="套裝 ${a.setAtt}"></div>
+              <div style="width:${(a.petAtt / maxAttSum * 100).toFixed(1)}%; background: var(--chart-6)" title="API可見寵裝 ${a.petAtt}"></div>
+            </div>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono text-[var(--muted-foreground)]">
+              <span>白值 <strong class="text-[var(--foreground)]">${a.baseAtt}</strong></span>
+              <span>星力 <strong class="text-[var(--foreground)]">${a.sfAtt}</strong></span>
+              <span>捲軸 <strong class="text-[var(--foreground)]">${a.etcAtt}</strong></span>
+              <span>星火 <strong class="text-[var(--foreground)]">${a.addAtt}</strong></span>
+              <span>套裝 <strong class="text-[var(--foreground)]">${a.setAtt}</strong></span>
+              <span>寵裝(API) <strong class="text-[var(--foreground)]">${a.petEquipMissing ? '共通欄未顯示' : '+' + a.petAtt}</strong></span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('panel-overview').innerHTML = `
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-[var(--foreground)]">實戰 6 大乘區逐項拆解（以 ${esc(b.p.name)} 為 100% 基準）</h3>
+            <span class="text-xs text-[var(--muted-foreground)]">綠色＝我方贏對方，橘色＝對方領先我方</span>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-[var(--secondary)] text-[var(--secondary-foreground)] border-b border-[var(--border)]">
+                  <th class="text-left px-3 py-2 font-semibold">實戰乘區</th>
+                  ${analyzed.map((a, i) => `<th class="text-right px-3 py-2 font-semibold whitespace-nowrap"><div class="inline-flex items-center justify-end gap-1.5">${renderAvatarHtml(a.p, 'sm')}<span>${esc(a.p.name)}${i === 0 ? ' (基準)' : ''}</span></div></th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                ${rows.map((r) => `
+                  <tr class="hover:bg-[var(--background)]/60">
+                    <td class="px-3 py-2 font-medium text-[var(--foreground)] whitespace-nowrap">${r.label}</td>
+                    ${r.vals.map((v, i) => `
+                      <td class="px-3 py-2 text-right whitespace-nowrap">
+                        <div class="font-mono tabular-nums text-[var(--foreground)]">${v}</div>
+                        <div>${pctCell(r.ratios[i], i)}</div>
+                      </td>
+                    `).join('')}
+                  </tr>
+                `).join('')}
+                ${summaryRows.map((sr) => `
+                  <tr class="${sr.highlight ? 'bg-[var(--secondary)]/70 font-bold' : 'bg-[var(--background)]/80 font-semibold'}">
+                    <td class="px-3 py-2.5 text-[var(--foreground)] whitespace-nowrap">${sr.label}</td>
+                    ${sr.ratios.map((rt, i) => `
+                      <td class="px-3 py-2.5 text-right whitespace-nowrap font-mono tabular-nums">
+                        ${i === 0 ? '100.00%' : `<span class="${(rt - 1) * 100 > 0.3 ? 'text-[var(--warning)]' : (rt - 1) * 100 < -0.3 ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">${(rt * 100).toFixed(2)}% (${(rt - 1) * 100 >= 0 ? '+' : ''}${((rt - 1) * 100).toFixed(2)}%)</span>`}
+                      </td>
+                    `).join('')}
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)]">裝備基礎攻擊力來源拆解（白值 / 星力 / 捲軸 / 星火 / 套裝 / 寵裝）</h3>
+          <div class="grid grid-cols-1 gap-2.5">${attBars}</div>
+        </div>
+      `;
+    }
+
+    function renderGear(analyzed) {
+      const me = analyzed[0];
+      const tgtIdx = uiState.gearCompareTarget; // 1, 2, or 3 (all)
+      const cats = [
+        { id: 'all', label: '全部 27 部位' },
+        { id: 'wse', label: '三武' },
+        { id: 'armor', label: '永恆防具' },
+        { id: 'acc', label: '漆黑・光輝飾品' },
+        { id: 'misc', label: '胸章・心臟・圖騰・寶玉' },
+      ];
+
+      const fmtCell = (it) => {
+        if (!it) return '<span class="text-[var(--muted-foreground)]">—</span>';
+        const p1 = (it.p1 || []).map(shortPotLine).join(' / ');
+        const p2 = (it.p2 || []).map(shortPotLine).join(' / ');
+        const fl = [];
+        if (it.addAtt) fl.push(`攻${it.addAtt}`);
+        if (it.addBoss) fl.push(`B${it.addBoss}%`);
+        if (it.addStr) fl.push(`力${it.addStr}`);
+        if (it.addAll) fl.push(`全${it.addAll}%`);
+        return `
+          <div class="space-y-0.5 min-w-[200px]">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-semibold text-[var(--foreground)]">${esc(it.name)}</span>
+              ${it.sf > 0 ? `<span class="font-mono px-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${it.sf}★</span>` : ''}
+            </div>
+            <div class="font-mono text-[var(--muted-foreground)]">
+              攻 ${it.att || 0}${it.etcAtt ? `(捲${it.etcAtt})` : ''}・力 ${it.str || 0}${fl.length ? '・火 ' + fl.join('+') : ''}
+            </div>
+            ${p1 ? `<div class="text-[var(--foreground)]">主：${esc(p1)}</div>` : ''}
+            ${p2 ? `<div class="text-[var(--muted-foreground)]">附：${esc(p2)}</div>` : ''}
+          </div>
+        `;
+      };
+
+      const filtered = GEAR_SLOTS.filter((g) => {
+        if (uiState.gearCat !== 'all' && g.cat !== uiState.gearCat) return false;
+        if (uiState.gearOnlyBigDiff && tgtIdx !== 3) {
+          const d = Math.abs(scoreItemCp(analyzed[tgtIdx].itemBySlot[g.slot], g.isWeapon) - scoreItemCp(me.itemBySlot[g.slot], g.isWeapon));
+          return d >= 1e7;
+        }
+        return true;
+      });
+
+      let sumDiff = 0;
+      const bodyRows = filtered.map((g) => {
+        const it0 = me.itemBySlot[g.slot];
+        if (tgtIdx === 3) {
+          const it1 = analyzed[1].itemBySlot[g.slot];
+          const it2 = analyzed[2].itemBySlot[g.slot];
+          return `
+            <tr class="hover:bg-[var(--background)]/60 align-top">
+              <td class="px-2.5 py-2 font-semibold text-[var(--foreground)] whitespace-nowrap">${g.slot}</td>
+              <td class="px-2.5 py-2">${fmtCell(it0)}</td>
+              <td class="px-2.5 py-2">${fmtCell(it1)}</td>
+              <td class="px-2.5 py-2">${fmtCell(it2)}</td>
+            </tr>
+          `;
+        } else {
+          const opp = analyzed[tgtIdx];
+          const itOpp = opp.itemBySlot[g.slot];
+          const diff = scoreItemCp(itOpp, g.isWeapon) - scoreItemCp(it0, g.isWeapon);
+          sumDiff += diff;
+          const badge = Math.abs(diff) < 3e6
+            ? `<span class="font-mono text-[var(--muted-foreground)]">平手</span>`
+            : diff > 0
+              ? `<span class="font-mono font-semibold text-[var(--warning)]">${esc(opp.p.name)} ${fmtCpShort(diff)}</span>`
+              : `<span class="font-mono font-semibold text-[var(--success)]">我勝 ${fmtCpShort(-diff)}</span>`;
+          return `
+            <tr class="hover:bg-[var(--background)]/60 align-top">
+              <td class="px-2.5 py-2 font-semibold text-[var(--foreground)] whitespace-nowrap">${g.slot}</td>
+              <td class="px-2.5 py-2">${fmtCell(it0)}</td>
+              <td class="px-2.5 py-2">${fmtCell(itOpp)}</td>
+              <td class="px-2.5 py-2 text-right whitespace-nowrap">${badge}</td>
+            </tr>
+          `;
+        }
+      }).join('');
+
+      document.getElementById('panel-gear').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${cats.map((c) => `<button data-gear-cat="${c.id}" class="pill-btn text-xs px-2.5 py-1 rounded-lg border cursor-pointer" data-active="${uiState.gearCat === c.id}">${c.label}</button>`).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex items-center gap-1">
+              <button data-gear-tgt="1" class="pill-btn text-xs px-2.5 py-1 rounded-lg border cursor-pointer" data-active="${tgtIdx === 1}">我 vs ${esc(analyzed[1].p.name)}</button>
+              <button data-gear-tgt="2" class="pill-btn text-xs px-2.5 py-1 rounded-lg border cursor-pointer" data-active="${tgtIdx === 2}">我 vs ${esc(analyzed[2].p.name)}</button>
+              <button data-gear-tgt="3" class="pill-btn text-xs px-2.5 py-1 rounded-lg border cursor-pointer" data-active="${tgtIdx === 3}">三人並列</button>
+            </div>
+            ${tgtIdx !== 3 ? `
+              <label class="flex items-center gap-1 cursor-pointer text-[var(--muted-foreground)]">
+                <input id="chk-big-diff" type="checkbox" ${uiState.gearOnlyBigDiff ? 'checked' : ''} class="accent-[var(--primary)]" />
+                <span>只看差 &gt;1,000萬</span>
+              </label>
+            ` : ''}
+          </div>
+        </div>
+
+        ${tgtIdx !== 3 ? `
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)]">目前篩選 <strong>${filtered.length}</strong> 個部位單件戰力淨差（不含套裝加成）：</span>
+            <span class="font-mono font-bold ${sumDiff > 0 ? 'text-[var(--warning)]' : 'text-[var(--success)]'}">
+              ${sumDiff > 0 ? `${esc(analyzed[tgtIdx].p.name)} 單件淨領先 ${fmtCpShort(sumDiff)}` : `我方單件淨領先 ${fmtCpShort(-sumDiff)}`}
+            </span>
+          </div>
+        ` : ''}
+
+        <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-[var(--secondary)] text-[var(--secondary-foreground)] border-b border-[var(--border)]">
+                <th class="text-left px-2.5 py-2 font-semibold whitespace-nowrap">部位</th>
+                <th class="text-left px-2.5 py-2 font-semibold"><div class="inline-flex items-center gap-1.5">${renderAvatarHtml(me.p, 'sm')}<span>${esc(me.p.name)}（我方）</span></div></th>
+                ${tgtIdx === 3
+                  ? `<th class="text-left px-2.5 py-2 font-semibold"><div class="inline-flex items-center gap-1.5">${renderAvatarHtml(analyzed[1].p, 'sm')}<span>${esc(analyzed[1].p.name)}</span></div></th><th class="text-left px-2.5 py-2 font-semibold"><div class="inline-flex items-center gap-1.5">${renderAvatarHtml(analyzed[2].p, 'sm')}<span>${esc(analyzed[2].p.name)}</span></div></th>`
+                  : `<th class="text-left px-2.5 py-2 font-semibold"><div class="inline-flex items-center gap-1.5">${renderAvatarHtml(analyzed[tgtIdx].p, 'sm')}<span>${esc(analyzed[tgtIdx].p.name)}</span></div></th><th class="text-right px-2.5 py-2 font-semibold whitespace-nowrap">單件戰力差</th>`
+                }
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">${bodyRows}</tbody>
+          </table>
+        </div>
+
+        <!-- Set Effects Summary -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          ${analyzed.map((a) => `
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-1.5 text-xs">
+              <div class="font-bold text-[var(--foreground)]">${esc(a.p.name)} 套裝總加成</div>
+              <div class="font-mono text-[var(--foreground)]">攻 +${a.setAtt}・全屬 +${a.setAllStat}・B傷 +${a.setBoss}%・爆傷 +${a.setCrit}%</div>
+              <div class="flex flex-wrap gap-1 pt-1">
+                ${(a.p.sets || []).map((se) => `<span class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">${esc(se.name)} ${se.count}件</span>`).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // Bind dynamic gear filter listeners
+      document.querySelectorAll('[data-gear-cat]').forEach((btn) => {
+        btn.onclick = () => { uiState.gearCat = btn.dataset.gearCat; renderGear(analyzed); };
+      });
+      document.querySelectorAll('[data-gear-tgt]').forEach((btn) => {
+        btn.onclick = () => { uiState.gearCompareTarget = +btn.dataset.gearTgt; renderGear(analyzed); };
+      });
+      const chkBig = document.getElementById('chk-big-diff');
+      if (chkBig) chkBig.onchange = () => { uiState.gearOnlyBigDiff = chkBig.checked; renderGear(analyzed); };
+    }
+
+    function renderSystems(analyzed) {
+      const meLinks = new Set(Object.keys(analyzed[0].linkMap));
+
+      document.getElementById('panel-systems').innerHTML = `
+        <!-- Familiars & Bonds -->
+        <div class="space-y-2">
+          <h3 class="text-sm font-bold text-[var(--foreground)]">萌獸 ＆ 4 格羈絆對照</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            ${analyzed.map((a) => {
+              const m = a.fam.main;
+              const mOpts = m ? m.opts.map((o) => `${o.name.replace(' (%)', '%')}:${o.val}`).join(' / ') : '無';
+              return `
+                <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2 text-xs">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-[var(--foreground)]">${esc(a.p.name)}</span>
+                    <span class="font-mono text-[var(--primary)] font-semibold">開著：終${a.famFdOn}% / 攻${a.bondAttOn + a.mainAttPct}%</span>
+                  </div>
+                  <div class="rounded border border-[var(--border)] bg-[var(--card)] p-2 space-y-0.5">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-semibold text-[var(--foreground)]">主萌：${esc(m ? m.name : '—')}</span>
+                      ${m && m.special ? `<span class="px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">特殊</span>` : ''}
+                    </div>
+                    <div class="font-mono text-[var(--muted-foreground)]">${esc(mOpts)}</div>
+                  </div>
+                  <div class="space-y-1">
+                    ${(a.fam.bonds || []).map((b) => {
+                      const on = a.slotActiveMap[b.slot] !== false;
+                      const bOpts = b.opts.map((o) => o.name.includes('最終傷害') ? `終${o.val}%` : o.name.includes('物理攻擊力') ? `物${o.val}%` : o.name.includes('被動') ? `被動+${o.val}` : `${o.name}${o.val}`).join(' / ');
+                      return `
+                        <div class="flex items-center justify-between gap-1.5 rounded border border-[var(--border)] bg-[var(--card)] px-2 py-1 ${on ? '' : 'opacity-60'}">
+                          <span class="font-mono text-[var(--muted-foreground)]">格 ${esc(b.slot)}</span>
+                          <span class="font-mono text-[var(--foreground)]">${esc(bOpts)}</span>
+                          <span class="font-mono px-1 rounded ${on ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${on ? 'ON' : 'OFF'}</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${a.activeBondCount < a.totalBondCount ? `<div class="font-mono text-[var(--muted-foreground)]">若全開 4 格：終 ${a.famFdAll}% / 攻 ${a.bondAttAll + a.mainAttPct}%</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- HEXA Stats + Hyper Stats + Inner Ability -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          ${analyzed.map((a) => `
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-[var(--foreground)]">${esc(a.p.name)} 系統配置</span>
+                <span class="font-mono text-[var(--muted-foreground)]">六轉核心 ${a.p.hexaSkills?.maxed || 0}/${a.p.hexaSkills?.total || 0} 滿等</span>
+              </div>
+
+              <div class="space-y-1">
+                <div class="font-semibold text-[var(--foreground)]">HEXA 屬性 3 顆（爆 ${a.hxCrit.toFixed(2)}%・B ${a.hxBoss}%・主力 ${a.hxMain}）</div>
+                ${(a.p.hexaStats || []).map((c, idx) => `
+                  <div class="font-mono text-[var(--muted-foreground)]">
+                    #${idx + 1}: <strong class="text-[var(--foreground)]">${esc(c.m.slice(0, 2))}${c.ml}</strong> / ${esc(c.s1.slice(0, 2))}${c.s1l} / ${esc(c.s2.slice(0, 2))}${c.s2l}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="space-y-1 pt-2 border-t border-[var(--border)]">
+                <div class="font-semibold text-[var(--foreground)]">極限屬性</div>
+                <div class="flex flex-wrap gap-1">
+                  ${(a.p.hyper || []).map((h) => `<span class="font-mono px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)]">${esc(h.t.replace('防禦率','').replace('傷害','傷').replace('攻擊力／魔力','攻'))} ${h.lv}</span>`).join('')}
+                </div>
+              </div>
+
+              <div class="space-y-1 pt-2 border-t border-[var(--border)]">
+                <div class="font-semibold text-[var(--foreground)]">內在潛能</div>
+                ${(a.p.ability || []).map((line) => `<div class="text-[var(--muted-foreground)]">• ${esc(line)}</div>`).join('')}
+              </div>
+
+              <div class="space-y-1 pt-2 border-t border-[var(--border)]">
+                <div class="font-semibold text-[var(--foreground)]">聯盟戰地・神器・冠軍</div>
+                <div class="font-mono text-[var(--muted-foreground)]">
+                  戰地 Lv.${a.p.union?.level || 0}・神器 Lv.${a.p.union?.artifactLv || 0}・冠軍 ${a.champCount} 隻 SSS
+                </div>
+                <div class="text-[var(--muted-foreground)]">佔領：爆${a.lgCrit}%・B${a.lgBoss}%・無${a.lgIed}%・攻${a.lgAtt}・力${a.lgStr}${a.lgNormal ? `・一般傷${a.lgNormal}%` : ''}</div>
+              </div>
+
+              <div class="space-y-1 pt-2 border-t border-[var(--border)]">
+                <div class="font-semibold text-[var(--foreground)]">傳授 12 格（標亮與我方不同）</div>
+                <div class="flex flex-wrap gap-1">
+                  ${(a.p.links || []).map((lk) => {
+                    const diff = !meLinks.has(lk.name) || (analyzed[0].linkMap[lk.name] !== lk.lv);
+                    return `<span class="px-1.5 py-0.5 rounded border ${diff ? 'border-[var(--primary)] text-[var(--primary)] font-semibold' : 'border-[var(--border)] text-[var(--muted-foreground)]'} bg-[var(--card)]">${esc(lk.name)} Lv.${lk.lv}</span>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderUpgrades(analyzed, sims) {
+      const me = analyzed[0];
+      const oppA = analyzed[1];
+      const oppB = analyzed[2];
+      const recs = [];
+
+      // 1. Check 4th familiar bond slot
+      if (me.activeBondCount < 4) {
+        const gainCp = Math.round(me.cp * ((1 + (me.famFdOn + 2) / 100) / (1 + me.famFdOn / 100) * (1 + (me.estAttPctOn - 10 + 8) / 100) / (1 + (me.estAttPctOn - 10) / 100) - 1));
+        recs.push({
+          priority: 'S',
+          title: `開啟第 4 格萌獸羈絆（目前開 ${me.activeBondCount}/4 格）`,
+          detail: `多補 1 隻雙物終羈絆（+2% 終傷 + 8% 物攻），直接補齊與 4 格滿開對手的核心差距。`,
+          cpGain: fmtCpShort(gainCp),
+          fdGain: '+3.8%～+4.0% 實戰終傷',
+          cost: '高 CP 值（一步破 40 億）',
+        });
+      }
+
+      // 2. Check Weapon Starforce gap vs oppA
+      const wMe = me.itemBySlot['武器'];
+      const wA = oppA.itemBySlot['武器'];
+      if (wMe && wA && wMe.sf < wA.sf) {
+        recs.push({
+          priority: 'A',
+          title: `命運調節器升星（${wMe.sf}★ → ${wA.sf}★）`,
+          detail: `${oppA.p.name} 武器已 ${wA.sf}★，你目前 ${wMe.sf}★（注意你的 T6 攻 + 8% B傷星火已經贏過純 T7 攻 + 4%全，星火不用亂洗）。`,
+          cpGain: '+3,800 萬～4,200 萬',
+          fdGain: '+0.85%～+0.95%',
+          cost: '中高（命運二階自點）',
+        });
+      }
+
+      // 3. Check Link Skills Lv.3 & DA
+      const missingDa = !me.linkMap['狂暴鬥氣'];
+      const lowLinks = ['紫扇傳授', '無我', '惡魔之怒'].filter((n) => (me.linkMap[n] || 0) === 2);
+      if (missingDa || lowLinks.length > 0) {
+        recs.push({
+          priority: 'A',
+          title: `免費優化傳授技能（Lv.3 升級＆配置）`,
+          detail: `${missingDa ? '目前未裝「狂暴鬥氣 (DA)」，' : ''}${lowLinks.length ? `${lowLinks.join('、')} 仍為 Lv.2（對照 ${oppA.p.name} / ${oppB.p.name} 已升 Lv.3）。` : ''}`,
+          cpGain: '不加戰力（純實戰）',
+          fdGain: '+0.8%～+1.5% 實戰終傷',
+          cost: '免費（只需傳授證明）',
+        });
+      }
+
+      // 4. Check Emblem / Weapon Bonus Pot ATT%
+      const embMe = me.itemBySlot['徽章'];
+      const embPot = embMe ? parseItemPot(embMe).attPct : 0;
+      const embMax = Math.max(oppA.itemBySlot['徽章'] ? parseItemPot(oppA.itemBySlot['徽章']).attPct : 0, oppB.itemBySlot['徽章'] ? parseItemPot(oppB.itemBySlot['徽章']).attPct : 0);
+      if (embPot < embMax) {
+        const gap = embMax - embPot;
+        recs.push({
+          priority: 'B',
+          title: `補齊米特拉徽章頂排 %攻（目前 ${embPot}% vs 對手 ${embMax}%）`,
+          detail: `主潛少 ${gap}% 物攻（13/10/13 → 13/13/13）。`,
+          cpGain: fmtCpShort(gap * CP_W.attPct),
+          fdGain: `+${(gap * 0.255).toFixed(2)}%～+${(gap * 0.32).toFixed(2)}%`,
+          cost: '中高（洗三頂物）',
+        });
+      }
+
+      // 5. Badge VIP vs Genesis
+      const badgeMe = me.itemBySlot['胸章'];
+      if (badgeMe && badgeMe.name && badgeMe.name.includes('創世')) {
+        recs.push({
+          priority: 'B',
+          title: `VIP 休菲凱曼黃金胸章（可雙潛 + 搭配光輝 4 件）`,
+          detail: `${oppA.p.name} 與 ${oppB.p.name} 均配戴 5★ 可雙潛胸章（+23%～25% STR / +34～48 攻）；換裝時須留意漆黑 10→9 件少 10% B，通常同步搭配光輝 4 件（+5% 爆傷）。`,
+          cpGain: '+7,000 萬～8,500 萬',
+          fdGain: '+1.6%～+2.1%',
+          cost: '高（絕版／高價胸章）',
+        });
+      }
+
+      // 6. Scroll ATT gap vs oppB
+      const scrollGap = oppB.etcAtt - me.etcAtt;
+      if (scrollGap > 200) {
+        recs.push({
+          priority: 'C',
+          title: `拉高全身裝備捲軸均攻（目前總捲攻 ${me.etcAtt} vs ${oppB.p.name} ${oppB.etcAtt}）`,
+          detail: `你跟 ${oppB.p.name} 光捲軸就差了 +${scrollGap} 基礎攻（永恆裝每件均攻差距最大），是邁向 50 億階級的主力來源。`,
+          cpGain: `上限 ${fmtCpShort(scrollGap * CP_W.attBase)}`,
+          fdGain: `上限 +${(scrollGap * 0.0116).toFixed(1)}%`,
+          cost: '極高（白槌／頂捲）',
+        });
+      }
+
+      // 7. Special 3-FD Main Familiar
+      if (me.mainFd < 75 && oppB.mainFd >= 75) {
+        recs.push({
+          priority: 'C',
+          title: `特殊三終主萌獸（一般 60% → 特殊 75%）`,
+          detail: `${oppB.p.name} 持有特殊三終主萌（+75%），單換主萌即可讓終傷池從 ${me.famFdOn}% 拉升至 ${me.famFdOn + 15}%。`,
+          cpGain: fmtCpShort(me.cp * ((1 + (me.famFdOn + 15) / 100) / (1 + me.famFdOn / 100) - 1)),
+          fdGain: `+${(((1 + (me.famFdOn + 15) / 100) / (1 + me.famFdOn / 100) - 1) * 100).toFixed(2)}% 純終傷`,
+          cost: '頂端造價',
+        });
+      }
+
+      document.getElementById('panel-upgrades').innerHTML = `
+        <div class="text-xs text-[var(--muted-foreground)]">
+          根據目前三人最新快照自動分析 <strong>${esc(me.p.name)}</strong> 的追趕優先順序（每次按「一鍵即時更新」會自動重算）：
+        </div>
+        <div class="space-y-2.5">
+          ${recs.map((r) => `
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-mono font-bold px-2 py-0.5 rounded ${r.priority === 'S' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--secondary)] text-[var(--secondary-foreground)]'}">優先度 ${r.priority}</span>
+                  <span class="text-sm font-bold text-[var(--foreground)]">${esc(r.title)}</span>
+                </div>
+                <p class="text-xs text-[var(--muted-foreground)]">${esc(r.detail)}</p>
+              </div>
+              <div class="flex sm:flex-col items-end justify-between gap-1 shrink-0 text-xs font-mono">
+                <span class="font-bold text-[var(--success)]">戰力 ${esc(r.cpGain)}</span>
+                <span class="text-[var(--foreground)]">實戰 ${esc(r.fdGain)}</span>
+                <span class="text-[var(--muted-foreground)]">${esc(r.cost)}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderHistory() {
+      if (!historyLog.length) {
+        document.getElementById('panel-history').innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">尚無紀錄，按「一鍵即時更新」後會自動記錄每次快照以便追蹤成長！</div>`;
+        return;
+      }
+      document.getElementById('panel-history').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-[var(--muted-foreground)]">共保存 ${historyLog.length} 筆更新紀錄（存在瀏覽器 localStorage）</span>
+          <button id="btn-clear-history" type="button" class="text-xs text-[var(--error)] hover:underline cursor-pointer">清除歷史紀錄</button>
+        </div>
+        <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-[var(--secondary)] text-[var(--secondary-foreground)] border-b border-[var(--border)]">
+                <th class="text-left px-3 py-2 font-semibold">記錄時間</th>
+                ${profiles.map((p) => `<th class="text-right px-3 py-2 font-semibold">${esc(p.name)} 戰力（日期）</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              ${historyLog.map((h) => `
+                <tr class="hover:bg-[var(--background)]/60">
+                  <td class="px-3 py-2 font-mono text-[var(--muted-foreground)] whitespace-nowrap">${esc(h.ts)}</td>
+                  ${(h.entries || []).map((e) => `
+                    <td class="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
+                      <div class="font-semibold text-[var(--foreground)]">${fmtCp(e.cp)}</div>
+                      <div class="text-[var(--muted-foreground)]">力${e.str.toLocaleString()}・攻${e.att.toLocaleString()} (${esc(e.date)})</div>
+                    </td>
+                  `).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      const btnClr = document.getElementById('btn-clear-history');
+      if (btnClr) btnClr.onclick = () => { historyLog = []; saveHistory(); renderHistory(); };
+    }
+
+    // =========================================================================
+    // 7. EVENT BINDINGS & INIT
+    // =========================================================================
+    function init() {
+      // Restore saved character names & API key
+      profiles.forEach((p, i) => {
+        const el = document.getElementById(`in-name-${i}`);
+        if (el && p && p.name) el.value = p.name;
+      });
+      try {
+        const savedKey = localStorage.getItem(LS_APIKEY);
+        if (savedKey) document.getElementById('in-api-key').value = savedKey;
+      } catch (e) {}
+
+      // Toggle API key visibility
+      document.getElementById('btn-toggle-key').onclick = () => {
+        const inp = document.getElementById('in-api-key');
+        const btn = document.getElementById('btn-toggle-key');
+        const isPwd = inp.type === 'password';
+        inp.type = isPwd ? 'text' : 'password';
+        btn.textContent = isPwd ? '隱藏' : '顯示';
+      };
+
+      // Refresh buttons
+      document.getElementById('btn-refresh-all').onclick = () => runRefresh([0, 1, 2]);
+      document.querySelectorAll('.btn-single-refresh').forEach((btn) => {
+        btn.onclick = () => runRefresh([+btn.dataset.refreshIdx]);
+      });
+
+      // Main tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.onclick = () => {
+          uiState.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.dataset.active = (b === btn ? 'true' : 'false'));
+          ['overview', 'gear', 'systems', 'upgrades', 'history'].forEach((t) => {
+            document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== uiState.activeTab);
+          });
+        };
+      });
+
+      // Simulation toggles
+      document.getElementById('sel-boss-pdr').onchange = (e) => { uiState.bossPdr = +e.target.value; renderAll(); };
+      document.getElementById('chk-guild-ied').onchange = (e) => { uiState.guildIed = e.target.checked; renderAll(); };
+      document.getElementById('chk-fair-mode').onchange = (e) => { uiState.fairMode = e.target.checked; renderAll(); };
+      document.getElementById('chk-all-bonds').onchange = (e) => { uiState.allBonds = e.target.checked; renderAll(); };
+
+      // Export / Import / Reset
+      document.getElementById('btn-export-json').onclick = () => {
+        const blob = new Blob([JSON.stringify({ profiles, historyLog }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `tms_3way_snapshot_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      };
+
+      document.getElementById('in-import-json').onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const obj = JSON.parse(reader.result);
+            if (Array.isArray(obj.profiles) && obj.profiles.length === 3) {
+              profiles = obj.profiles;
+              if (Array.isArray(obj.historyLog)) historyLog = obj.historyLog;
+              saveProfiles();
+              saveHistory();
+              profiles.forEach((p, i) => { document.getElementById(`in-name-${i}`).value = p.name || ''; });
+              renderAll();
+            }
+          } catch (err) {
+            alert('匯入 JSON 格式錯誤：' + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      };
+
+      document.getElementById('btn-reset-seed').onclick = () => {
+        profiles = clone(SEED_PROFILES);
+        saveProfiles();
+        profiles.forEach((p, i) => { document.getElementById(`in-name-${i}`).value = p.name || ''; });
+        renderAll();
+      };
+
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
