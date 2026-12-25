@@ -819,59 +819,75 @@
         </section>
 
         <!-- Card 3: Bossing Buff Loadout (Placed directly below Character Stat Window) -->
-        <section id="boss-setup-section" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
-            <div>
-              <h2 class="text-sm font-semibold text-[var(--foreground)]">3. 打王環境設定（藥水、稱號、雙塔戒、氣象 ＆ 技能）</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">設定平常打王會開的 Buff，右側最佳化會即時依此重新配點。</p>
-            </div>
-            <button id="btn-toggle-setup-drawer" type="button" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">
+        <section id="boss-setup-section" class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)] truncate">3. 打王環境設定</h2>
+            <button id="btn-toggle-setup-drawer" type="button" class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">
               收合設定 ▴
             </button>
           </div>
 
-          <!-- Quick Buff Presets -->
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="btn-buff-fullboss" type="button" class="text-xs px-2.5 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer font-medium">高階團打滿 Buff</button>
-            <button id="btn-buff-daily" type="button" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer">週王常駐（無靈藥）</button>
-            <button id="btn-buff-clear" type="button" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">清空藥水/公會技</button>
+          <!-- Quick Buff Presets (Clean 3-col equal width) -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btn-buff-fullboss" type="button" class="text-xs px-2 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer font-medium truncate">高階團打滿</button>
+            <button id="btn-buff-daily" type="button" class="text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer truncate">週王常駐</button>
+            <button id="btn-buff-clear" type="button" class="text-xs px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer truncate">清空藥水/公會</button>
           </div>
 
-          <!-- Active Buff Totals + Chips -->
-          <div class="rounded-lg bg-[var(--background)] border border-[var(--border)] px-3 py-2.5 space-y-2 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="font-medium text-[var(--foreground)]">實戰額外疊加</span>
-              <span id="active-chip-count" class="font-mono text-[var(--muted-foreground)] shrink-0">0 項已啟用</span>
+          <!-- Active Buff Totals + Categorized Icon Chips -->
+          <div class="rounded-xl bg-[var(--background)] border border-[var(--border)] p-3 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-[var(--foreground)]">實戰額外疊加</span>
+                <span id="active-chip-count" class="font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--muted-foreground)] border border-[var(--border)]">0 項</span>
+              </div>
+              <button id="btn-toggle-buff-chips" type="button" class="text-[11px] px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0">
+                收合清單 ▴
+              </button>
             </div>
-            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono tabular-nums">
-              <span id="sum-buff-str" class="text-[var(--muted-foreground)]">STR +0 / +0%</span>
-              <span id="sum-buff-att" class="text-[var(--muted-foreground)]">攻 +0 / +0%</span>
-              <span id="sum-buff-dmg" class="text-[var(--muted-foreground)]">傷/B傷 +0%</span>
-              <span id="sum-buff-crit" class="text-[var(--muted-foreground)]">爆傷 +0%</span>
-              <span id="sum-buff-ied" class="text-[var(--chart-1)] font-medium">額外無視 0%</span>
+
+            <!-- Tidy 5-stat bonus strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 font-mono tabular-nums text-[11px]">
+              <div class="rounded-md bg-[var(--card)] border border-[var(--border)]/70 px-2 py-1 truncate">
+                <span id="sum-buff-str" class="text-[var(--foreground)]">STR +0 / +0%</span>
+              </div>
+              <div class="rounded-md bg-[var(--card)] border border-[var(--border)]/70 px-2 py-1 truncate">
+                <span id="sum-buff-att" class="text-[var(--foreground)]">攻 +0 / +0%</span>
+              </div>
+              <div class="rounded-md bg-[var(--card)] border border-[var(--border)]/70 px-2 py-1 truncate">
+                <span id="sum-buff-dmg" class="text-[var(--foreground)]">傷/B傷 +0%</span>
+              </div>
+              <div class="rounded-md bg-[var(--card)] border border-[var(--border)]/70 px-2 py-1 truncate">
+                <span id="sum-buff-crit" class="text-[var(--foreground)]">爆傷 +0%</span>
+              </div>
+              <div class="col-span-2 sm:col-span-1 rounded-md bg-[var(--card)] border border-[var(--border)]/70 px-2 py-1 truncate">
+                <span id="sum-buff-ied" class="text-[var(--chart-1)] font-semibold">額外無視 0%</span>
+              </div>
             </div>
-            <div id="active-loadout-chips" class="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--border)]/60"></div>
+
+            <!-- Categorized Buff Chips with Icons (clickable to jump to tab) -->
+            <div id="active-loadout-chips" class="space-y-2 pt-2 border-t border-[var(--border)]/60"></div>
           </div>
 
           <!-- Category Sub-Tabs (6 tabs in 2x3 grid) -->
           <div class="grid grid-cols-2 gap-1.5">
             <button type="button" data-setup-tab="perm_title" data-active="true" class="preset-pill text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer text-left truncate">
-              ① 神器/冠軍SSS ＆ 稱號
+              🏆 神器/冠軍 ＆ 稱號
             </button>
             <button type="button" data-setup-tab="rings_elixirs" data-active="false" class="preset-pill text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer text-left truncate">
-              ② 雙塔戒 ＆ 靈藥/名譽
+              💍 雙塔戒 ＆ 靈藥
             </button>
             <button type="button" data-setup-tab="potions_weather" data-active="false" class="preset-pill text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer text-left truncate">
-              ③ 煉金/氣象/公會/消耗品
+              🌤️ 藥水/氣象/公會
             </button>
             <button type="button" data-setup-tab="skills" data-active="false" class="preset-pill text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer text-left truncate">
-              ④ 阿戴爾技能（HEXA滿）
+              ⚔️ 阿戴爾技能
             </button>
             <button type="button" data-setup-tab="legion_hexa" data-active="false" class="preset-pill text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer text-left truncate">
-              ⑤ 新版戰地 ＆ HEXA3顆
+              🧩 戰地 ＆ HEXA
             </button>
             <button type="button" data-setup-tab="familiar" data-active="false" class="preset-pill text-xs px-2.5 py-1.5 rounded-lg border cursor-pointer text-left truncate">
-              ⑥ 主萌獸 ＆ 4格羈絆
+              🐾 主萌獸 ＆ 羈絆
             </button>
           </div>
 
@@ -7776,15 +7792,133 @@
       document.getElementById('card-ia-abnormal').dataset.selected = (!!state.iaAbnormal).toString();
       document.getElementById('card-grave').dataset.selected       = (!!state.graveOn).toString();
 
-      // Active Loadout Chips
+      // Active Loadout Chips (Grouped by category + crisp per-buff SVG icons + click-to-jump)
       const chips = [...buffTotals.activeChips];
       if (state.graveOn) chips.push('死亡標記 (+10%無視)');
       chips.push(`最佳傳授 ${linkOpt.usedSlots} 格${linkOpt.usedProofs > 0 ? ` (Lv.3×${linkOpt.usedProofs})` : ''}`);
+
+      const BUFF_SVGS = {
+        ring_ror:   '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><circle cx="10" cy="12" r="5.5" fill="none" stroke="#f59e0b" stroke-width="2"/><polygon points="10,2 13,6.5 10,8.5 7,6.5" fill="#ef4444" stroke="#fef08a" stroke-width="0.8"/></svg>',
+        ring_cont:  '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><circle cx="10" cy="12" r="5.5" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="M7.2 5.5c1-1.6 2.3-1.6 2.8 0 .5 1.6 1.8 1.6 2.8 0" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        title:      '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M3 14l1.5-8 4 3.5L10 5l1.5 4.5 4-3.5L17 14z" fill="#fbbf24" stroke="#b45309" stroke-width="1"/><rect x="3" y="15" width="14" height="2" rx="1" fill="#f59e0b"/></svg>',
+        soul:       '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M10 2c3 3.2 5.5 6 5.5 9.5a5.5 5.5 0 1 1-11 0C4.5 8 7 5.2 10 2z" fill="#c084fc" stroke="#a855f7" stroke-width="1"/><circle cx="10" cy="12.5" r="2.3" fill="#fef08a"/></svg>',
+        destiny:    '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M15.5 3.5L8 11l-2.5-1 1 2.5-3 3 1.5 1.5 3-3 2.5 1-1-2.5 7.5-7.5z" fill="#60a5fa" stroke="#fde047" stroke-width="1"/></svg>',
+        sayram:     '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><rect x="7.5" y="2.5" width="5" height="2.5" rx="0.8" fill="#fbbf24"/><path d="M8 5h4l3.5 6.5a5 5 0 0 1-4.4 6.5H8.9a5 5 0 0 1-4.4-6.5z" fill="#f43f5e" stroke="#fde68a" stroke-width="1"/><circle cx="10" cy="12" r="2" fill="#fef08a"/></svg>',
+        collector:  '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><rect x="7.5" y="2.5" width="5" height="2.5" rx="0.8" fill="#93c5fd"/><rect x="5" y="6" width="10" height="11" rx="3" fill="#6366f1" stroke="#c7d2fe" stroke-width="1"/><path d="M7.5 11.5h5M10 9v5" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        fame:       '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M7 3h6v3l3 5.5a4.5 4.5 0 0 1-4 6.5H8a4.5 4.5 0 0 1-4-6.5L7 6z" fill="#0ea5e9" stroke="#bae6fd" stroke-width="1"/><path d="M10 8.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill="#fef08a"/></svg>',
+        star_pot:   '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><circle cx="10" cy="11.5" r="6" fill="#dc2626" stroke="#fca5a5" stroke-width="1"/><rect x="8" y="2.5" width="4" height="2.8" rx="0.8" fill="#fbbf24"/><path d="M10 7.5l1.1 2.2 2.4.4-1.7 1.7.4 2.4-2.2-1.1-2.2 1.1.4-2.4-1.7-1.7 2.4-.4z" fill="#fef08a"/></svg>',
+        mp_red:     '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><rect x="8" y="2.5" width="4" height="2.5" rx="0.6" fill="#cbd5e1"/><path d="M8 5h4v2.5l3 4.5a4 4 0 0 1-3.4 6H8.4A4 4 0 0 1 5 12l3-4.5z" fill="#ef4444" stroke="#fecaca" stroke-width="1"/></svg>',
+        alch:       '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><rect x="8" y="2.5" width="4" height="2.2" rx="0.6" fill="#a7f3d0"/><path d="M8.5 5h3v3l3.8 7a2 2 0 0 1-1.8 3H6.5a2 2 0 0 1-1.8-3l3.8-7z" fill="#10b981" stroke="#d1fae5" stroke-width="1"/></svg>',
+        vip:        '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><rect x="2.5" y="4.5" width="15" height="11" rx="2.5" fill="#eab308" stroke="#fef08a" stroke-width="1"/><text x="10" y="12.5" text-anchor="middle" font-size="6.8" font-weight="800" fill="#422006" font-family="sans-serif">VIP</text></svg>',
+        home:       '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M3 10.5L10 4l7 6.5v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="#fb923c" stroke="#fed7aa" stroke-width="1"/><rect x="8" y="12" width="4" height="5.5" rx="0.6" fill="#7c2d12"/></svg>',
+        weather:    '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><circle cx="13.5" cy="6.5" r="3" fill="#fbbf24"/><path d="M6.5 16h7a3.5 3.5 0 0 0 .4-7 4.5 4.5 0 0 0-8.6 1A3 3 0 0 0 6.5 16z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.9"/></svg>',
+        ursus:      '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M5.5 13h9a3 3 0 0 0 .3-6 4 4 0 0 0-7.7.9A2.6 2.6 0 0 0 5.5 13z" fill="#64748b" stroke="#cbd5e1" stroke-width="0.9"/><polygon points="10.5,10 8,14.5 10.2,14.5 9.2,18.5 13,13.2 10.7,13.2" fill="#facc15"/></svg>',
+        guild:      '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M10 2.5l6 2.5v5c0 4-2.6 6.8-6 8-3.4-1.2-6-4-6-8V5z" fill="#2563eb" stroke="#93c5fd" stroke-width="1"/><path d="M10 6v8M7 9.5h6" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/></svg>',
+        smithing:   '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M3 11h14l-1.5 3H13v2.5h2v1.5H5v-1.5h2V14H4.5z" fill="#94a3b8" stroke="#e2e8f0" stroke-width="0.8"/><path d="M10 3l4 3-2 2-4-3z" fill="#f97316"/></svg>',
+        echo:       '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><circle cx="10" cy="10" r="2.2" fill="#38bdf8"/><circle cx="10" cy="10" r="5" fill="none" stroke="#38bdf8" stroke-width="1.4" opacity="0.8"/><circle cx="10" cy="10" r="7.8" fill="none" stroke="#7dd3fc" stroke-width="1.1" opacity="0.5"/></svg>',
+        champion:   '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M6 3.5h8v4.5a4 4 0 0 1-8 0z" fill="#f59e0b" stroke="#fef08a" stroke-width="1"/><path d="M6 5H3.5a2 2 0 0 0 2 2.5M14 5h2.5a2 2 0 0 1-2 2.5" fill="none" stroke="#fbbf24" stroke-width="1.3"/><path d="M10 12v3M7 16.5h6" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/></svg>',
+        circuit:    '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><polygon points="10,2 17,6 17,14 10,18 3,14 3,6" fill="#7c3aed" stroke="#c4b5fd" stroke-width="1.1"/><polygon points="10,5.8 13.5,10 10,14.2 6.5,10" fill="#38bdf8"/></svg>',
+        goddess:    '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M10 15C5 13 3 9 3.5 5c2.8 1.2 4.8 3 6.5 5.5C11.7 8 13.7 6.2 16.5 5 17 9 15 13 10 15z" fill="#a78bfa" stroke="#ede9fe" stroke-width="0.9"/><circle cx="10" cy="5.5" r="2" fill="#fde047"/></svg>',
+        grave:      '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#ef4444" stroke-width="1.6"/><path d="M10 2.5v15M2.5 10h15" stroke="#f87171" stroke-width="1.4"/><circle cx="10" cy="10" r="2.2" fill="#fca5a5"/></svg>',
+        passive:    '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><rect x="3" y="3" width="14" height="14" rx="3" fill="#0d9488" stroke="#99f6e4" stroke-width="1"/><path d="M10 14V6M6.5 9.5L10 6l3.5 3.5" fill="none" stroke="#fef08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        ia:         '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><polygon points="10,2.5 16.5,10 10,17.5 3.5,10" fill="#06b6d4" stroke="#cffafe" stroke-width="1"/><circle cx="10" cy="10" r="2.2" fill="#fef08a"/></svg>',
+        links:      '<svg viewBox="0 0 20 20" width="14" height="14" class="shrink-0"><path d="M8 12l4-4M6.5 8.5l-1.8 1.8a3 3 0 0 0 4.2 4.2l1.8-1.8M13.5 11.5l1.8-1.8a3 3 0 0 0-4.2-4.2L9.3 7.3" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      };
+
+      function classifyBuffChip(raw) {
+        if (/規範|武器泡泡|爆擊|塔戒/.test(raw)) return { cat: 'gear', tab: 'rings_elixirs', icon: 'ring_ror', short: raw };
+        if (/永續/.test(raw)) return { cat: 'gear', tab: 'rings_elixirs', icon: 'ring_cont', short: raw };
+        if (/稱號/.test(raw)) return { cat: 'gear', tab: 'perm_title', icon: 'title', short: raw.replace(/^稱號：/, '') };
+        if (/靈魂鬥志/.test(raw)) return { cat: 'gear', tab: 'rings_elixirs', icon: 'soul', short: raw.replace(/\(.+?\)/, '') };
+        if (/命運二階/.test(raw)) return { cat: 'gear', tab: 'skills', icon: 'destiny', short: raw };
+
+        if (/賽伊蘭/.test(raw)) return { cat: 'pot', tab: 'rings_elixirs', icon: 'sayram', short: '賽伊蘭靈藥' };
+        if (/收藏家/.test(raw)) return { cat: 'pot', tab: 'rings_elixirs', icon: 'collector', short: '收藏家靈藥' };
+        if (/名譽|275|250/.test(raw)) return { cat: 'pot', tab: 'rings_elixirs', icon: 'fame', short: raw.split(' ')[0] };
+        if (/紅星|藍星|星水/.test(raw)) return { cat: 'pot', tab: 'rings_elixirs', icon: 'star_pot', short: raw };
+        if (/怪物公園/.test(raw)) return { cat: 'pot', tab: 'potions_weather', icon: 'mp_red', short: '怪公紅水' };
+        if (/VIP/.test(raw)) return { cat: 'pot', tab: 'potions_weather', icon: 'vip', short: 'VIP 增益' };
+        if (/家園/.test(raw)) return { cat: 'pot', tab: 'potions_weather', icon: 'home', short: '家園看門人' };
+        if (/秘藥|高級|力量藥水|全屬/.test(raw)) return { cat: 'pot', tab: 'potions_weather', icon: 'alch', short: raw };
+
+        if (/烏勒斯/.test(raw)) return { cat: 'guild', tab: 'potions_weather', icon: 'ursus', short: '烏勒斯氣象' };
+        if (/氣象/.test(raw)) return { cat: 'guild', tab: 'potions_weather', icon: 'weather', short: raw.replace('一般 / MVP 力量氣象', '一般/MVP氣象') };
+        if (/公會/.test(raw)) return { cat: 'guild', tab: 'potions_weather', icon: 'guild', short: raw };
+        if (/鍛造/.test(raw)) return { cat: 'guild', tab: 'rings_elixirs', icon: 'smithing', short: '武器鍛造 +5%爆' };
+        if (/回響/.test(raw)) return { cat: 'guild', tab: 'potions_weather', icon: 'echo', short: raw };
+
+        if (/冠軍|神器/.test(raw)) return { cat: 'skill', tab: 'perm_title', icon: 'champion', short: raw };
+        if (/魔法迴路/.test(raw)) return { cat: 'skill', tab: 'skills', icon: 'circuit', short: raw };
+        if (/女神祝福/.test(raw)) return { cat: 'skill', tab: 'skills', icon: 'goddess', short: raw };
+        if (/死亡標記/.test(raw)) return { cat: 'skill', tab: 'skills', icon: 'grave', short: '死亡標記 +10%無視' };
+        if (/四轉被動/.test(raw)) return { cat: 'skill', tab: 'skills', icon: 'passive', short: raw };
+        if (/異常內潛/.test(raw)) return { cat: 'skill', tab: 'skills', icon: 'ia', short: raw };
+        if (/最佳傳授/.test(raw)) return { cat: 'skill', tab: 'skills', icon: 'links', short: raw.replace('最佳傳授 ', '傳授 ').replace(' 格', '格') };
+        return { cat: 'skill', tab: 'skills', icon: 'circuit', short: raw };
+      }
+
+      const CHIP_GROUPS = [
+        { key: 'gear',  label: '裝備', badgeCls: 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300', chipCls: 'border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20' },
+        { key: 'pot',   label: '藥水', badgeCls: 'border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-300',     chipCls: 'border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/20' },
+        { key: 'guild', label: '氣象', badgeCls: 'border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-300',         chipCls: 'border-sky-500/35 bg-sky-500/10 hover:bg-sky-500/20' },
+        { key: 'skill', label: '技能', badgeCls: 'border-violet-500/40 bg-violet-500/10 text-violet-600 dark:text-violet-300', chipCls: 'border-violet-500/35 bg-violet-500/10 hover:bg-violet-500/20' },
+      ];
+
       const chipsEl = document.getElementById('active-loadout-chips');
       document.getElementById('active-chip-count').textContent = `${chips.length} 項已啟用`;
-      chipsEl.innerHTML = chips.length === 0
-        ? '<span class="text-xs text-[var(--muted-foreground)]">目前未啟用額外藥水／稱號／塔戒</span>'
-        : chips.map((c) => `<span class="text-xs font-medium px-2 py-0.5 rounded-full border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)]">${c}</span>`).join('');
+      if (chips.length === 0) {
+        chipsEl.innerHTML = '<span class="text-xs text-[var(--muted-foreground)]">目前未啟用額外藥水／稱號／塔戒</span>';
+      } else {
+        const grouped = { gear: [], pot: [], guild: [], skill: [] };
+        chips.forEach((raw) => {
+          const info = classifyBuffChip(raw);
+          grouped[info.cat].push(Object.assign({ raw }, info));
+        });
+        chipsEl.innerHTML = CHIP_GROUPS
+          .filter((g) => grouped[g.key].length > 0)
+          .map((g) => {
+            const itemsHtml = grouped[g.key].map((item) => `
+              <button type="button" data-jump-tab="${item.tab}" title="${item.raw}（點擊跳轉設定分頁）"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-medium text-[var(--foreground)] transition-colors cursor-pointer ${g.chipCls}">
+                ${BUFF_SVGS[item.icon] || ''}
+                <span>${item.short}</span>
+              </button>
+            `).join('');
+            return `
+              <div class="flex items-start gap-2">
+                <span class="shrink-0 mt-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded border ${g.badgeCls}">${g.label}</span>
+                <div class="flex flex-wrap gap-1 min-w-0">${itemsHtml}</div>
+              </div>
+            `;
+          }).join('');
+
+        chipsEl.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetTab = btn.getAttribute('data-jump-tab');
+            if (targetTab && typeof setSetupTab === 'function') setSetupTab(targetTab);
+          });
+        });
+      }
+
+      if (!window.__buffChipsToggleBound) {
+        window.__buffChipsToggleBound = true;
+        const btnToggleChips = document.getElementById('btn-toggle-buff-chips');
+        const LS_CHIPS_HIDE = 'adele_opt_buff_chips_hidden_v1';
+        const syncChipsVis = (hidden) => {
+          const el = document.getElementById('active-loadout-chips');
+          if (el) el.classList.toggle('hidden', hidden);
+          if (btnToggleChips) btnToggleChips.textContent = hidden ? '展開明細 ▾' : '收合清單 ▴';
+        };
+        let initHidden = false;
+        try { initHidden = localStorage.getItem(LS_CHIPS_HIDE) === '1'; } catch (_) {}
+        syncChipsVis(initHidden);
+        btnToggleChips?.addEventListener('click', () => {
+          const el = document.getElementById('active-loadout-chips');
+          const next = el ? !el.classList.contains('hidden') : false;
+          try { localStorage.setItem(LS_CHIPS_HIDE, next ? '1' : '0'); } catch (_) {}
+          syncChipsVis(next);
+        });
+      }
 
       // Badges
       const titleObj = GAME_DATA.eventTitles.find((t) => t.id === state.eventTitleId) || GAME_DATA.eventTitles[0];
