@@ -237,9 +237,9 @@
             <input id="chk-guild-ied" type="checkbox" class="accent-[var(--primary)]" />
             <span>貴族無視 +30%</span>
           </label>
-          <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="自動幫快照裡忘記切回力攻戰地、或有已插但未開啟羈絆格的角色補上其滿狀態數值">
+          <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="過濾快照當下殘留的公會技／藥水等限時 B 傷與總傷 Buff（避免與實戰藥水重複計算），並自動補齊未切正的戰地力／攻／B傷／爆傷／無視">
             <input id="chk-fair-mode" type="checkbox" checked class="accent-[var(--primary)]" />
-            <span>公平對齊（戰地切正）</span>
+            <span>公平對齊（濾除限時Buff・戰地切正）</span>
           </label>
           <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]" title="把已插在羈絆欄但當下過期/關閉的格子也視為開啟">
             <input id="chk-all-bonds" type="checkbox" class="accent-[var(--primary)]" />
@@ -475,7 +475,7 @@
     }
 
     function parseItemPot(it) {
-      const res = { strPct: 0, allPct: 0, strBase: 0, strFlat: 0, attPct: 0, attFlat: 0, boss: 0, crit: 0, cd: 0 };
+      const res = { strPct: 0, allPct: 0, strBase: 0, strFlat: 0, attPct: 0, attFlat: 0, boss: 0, dmg: 0, crit: 0, cd: 0 };
       const allLines = [...(it.p1 || []), ...(it.p2 || [])];
       for (const v of allLines) {
         let m;
@@ -486,6 +486,7 @@
         else if ((m = v.match(/物理攻擊力 \+(\d+)%/))) res.attPct += +m[1];
         else if ((m = v.match(/物理攻擊力 \+(\d+)$/))) res.attFlat += +m[1];
         else if ((m = v.match(/Boss怪物時傷害 \+(\d+)%/))) res.boss += +m[1];
+        else if ((m = v.match(/^傷害 \+(\d+)%/))) res.dmg += +m[1];
         else if ((m = v.match(/爆擊傷害 \+(\d+)%/))) res.crit += +m[1];
         else if ((m = v.match(/冷卻時間 -(\d+)秒/))) res.cd += +m[1];
       }
@@ -526,7 +527,7 @@
 
       // Equipment aggregates
       let baseAtt = 0, sfAtt = 0, etcAtt = 0, addAtt = 0, eqTotAtt = 0, eqTotStr = 0;
-      let eqAttPct = 0, eqBossPct = 0, eqCritDmg = 0, eqStrPct = 0, eqAllPct = 0;
+      let eqAttPct = 0, eqBossPct = 0, eqDmgPot = 0, itemTotBossDmg = 0, eqCritDmg = 0, eqStrPct = 0, eqAllPct = 0;
       const sfDist = {};
       const itemBySlot = {};
       for (const it of (p.items || [])) {
@@ -539,9 +540,11 @@
         addAtt += it.addAtt || 0;
         eqTotAtt += it.att || 0;
         eqTotStr += it.str || 0;
+        itemTotBossDmg += (it.totBoss || 0) + (it.totDmg || 0);
         const pot = parseItemPot(it);
         eqAttPct += pot.attPct;
         eqBossPct += pot.boss;
+        eqDmgPot += pot.dmg;
         eqCritDmg += pot.crit;
         eqStrPct += pot.strPct;
         eqAllPct += pot.allPct;
@@ -634,9 +637,31 @@
       const estAttPctOn = eqAttPct + mainAttPct + bondAttOn + 16;
       const estAttBase = att / (1 + estAttPctOn / 100);
 
+      // Hyper & Ability permanent Boss+Dmg reconstruction (strips temporary guild/potion buffs in fairMode!)
+      const hyperMap = {};
+      for (const h of (p.hyper || [])) hyperMap[h.t] = h.lv;
+      const HYPER_BOSS_TBL = [0, 3, 6, 9, 12, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 55];
+      const HYPER_DMG_TBL  = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45];
+      const hypBoss = HYPER_BOSS_TBL[hyperMap['Boss傷害'] || hyperMap['BOSS怪物傷害'] || 0] || 0;
+      const hypDmg  = HYPER_DMG_TBL[hyperMap['傷害'] || 0] || 0;
+      let abBoss = 0;
+      for (const s of (p.ability || [])) {
+        const mb = s.match(/Boss怪物時，傷害增加\s*(\d+)%/i);
+        if (mb) abBoss += +mb[1];
+      }
+      const lkDS = linkMap['氣魄'] ? (linkMap['氣魄'] >= 3 ? 20 : 15) : 0;
+      const lkDA = linkMap['惡魔之怒'] ? (linkMap['惡魔之怒'] >= 3 ? 15 : 10) : 0;
+      const lkKanna = linkMap['紫扇傳授'] ? (linkMap['紫扇傳授'] >= 3 ? 15 : 10) : 0;
+      const lkAdele = linkMap['貴族'] ? (linkMap['貴族'] >= 2 ? 4 : 2) : 0;
+      const permDmgBossKnown = itemTotBossDmg + eqBossPct + eqDmgPot + setBoss + lgBoss + hypBoss + hypDmg + hxBoss + hxDmg + abBoss + lkDS + lkDA + lkKanna + lkAdele;
+      // Calibrated to Lv.295 Adele unbuffed town baseline (557 known + 183 common passives/artifact/title/union = 740%)
+      const cleanDmgBossTown = permDmgBossKnown + 183;
+      const tempDmgBossBuff = Math.round((dmg + boss) - cleanDmgBossTown);
+
       // Detect warnings / flags
       const flags = [];
       if (drop >= 150) flags.push({ type: 'warn', text: `疑穿掉寶裝 (${drop}%)` });
+      if (tempDmgBossBuff >= 15) flags.push({ type: 'warn', text: `快照含限時B傷/總傷 Buff (+${tempDmgBossBuff}%)` });
       if (lgBoss < 40) flags.push({ type: 'warn', text: `戰地B傷 ${lgBoss}% (非40%)` });
       if (lgStr < 75 || lgAtt < 15) flags.push({ type: 'warn', text: `戰地力/攻未滿 (${lgStr}/${lgAtt})` });
       if (activeBondCount < totalBondCount) flags.push({ type: 'info', text: `羈絆 ${activeBondCount}/${totalBondCount} 格開啟` });
@@ -644,8 +669,6 @@
 
       // Estimate clean max-skill CritDmg (normalize whether 實用會心+8% / 凱內+6% / 戰鬥命令+1% were active in town snapshot)
       // Known non-skill CritDmg = eqCritDmg + setCrit + champs*3 + lgCrit + 4 (artifact) + hyperCrit + hxCrit + 18 (union blocks)
-      const hyperMap = {};
-      for (const h of (p.hyper || [])) hyperMap[h.t] = h.lv;
       const champCount = ((p.union && p.union.champs) || []).filter((g) => g === 'SSS').length;
       const cpCritClean = eqCritDmg + setCrit + champCount * 3 + lgCrit + 4 + (hyperMap['爆擊傷害'] || 0) + hxCrit + 18;
       // In real bossing, all Adeles have 42% skill crit (10 mem + 16 expert + 8 decent SE + 8/6 kinesis -> unified +42%)
@@ -654,7 +677,7 @@
       return {
         p, cp, str, dex, att, dmg, boss, crit, ied, fd, cd, drop,
         baseAtt, sfAtt, etcAtt, addAtt, eqTotAtt, eqTotStr,
-        eqAttPct, eqBossPct, eqCritDmg, eqStrPct, eqAllPct,
+        eqAttPct, eqBossPct, eqDmgPot, itemTotBossDmg, eqCritDmg, eqStrPct, eqAllPct,
         sfDist, itemBySlot,
         setAtt, setAllStat, setBoss, setCrit,
         petAtt, petEquipMissing,
@@ -667,6 +690,7 @@
         lgStr, lgAtt, lgBoss, lgCrit, lgIed, lgNormal, lgIntLuk,
         linkMap, combatLinkBurst, combatLinkDpm,
         estAttPctOn, estAttBase, cpCritClean, bossCritClean,
+        cleanDmgBossTown, tempDmgBossBuff,
         flags,
       };
     }
@@ -683,8 +707,7 @@
       const addBondFd = allBonds ? (a.bondFdAll - a.bondFdOn) : 0;
       const addBondAttPct = allBonds ? (a.bondAttAll - a.bondAttOn) : 0;
 
-      // Also detect if snapshot had heavy temporary boss buffs active (like 丁云朵 12/10 B=697/Dmg=141) -> cap/normalize?
-      // Better: compute directly from snapshot + fairMode deltas, and show exact effective pools clearly!
+      // In fairMode, use clean permanent Boss+Dmg baseline so temporary Guild/Potion buffs in snapshots are not double-counted!
       const effStr = a.str + addLgStr * 9.35 + 120 * 9.35; // +120 common buff STR
       const effStat = 4 * effStr + a.dex;
 
@@ -693,7 +716,9 @@
       const attBurst = (effAttBase + 370) * (1 + (effAttPct + 95) / 100); // 規範6 +85% + 永續6 +10%
       const attDpm   = (effAttBase + 270) * (1 + (effAttPct + 10) / 100); // 永續6 +10%
 
-      const baseDmgBoss = a.dmg + a.boss + addLgBoss;
+      const baseDmgBoss = fairMode
+        ? (a.cleanDmgBossTown + addLgBoss)
+        : (a.dmg + a.boss);
       const dmgBurst = 1 + (baseDmgBoss + 302 + a.combatLinkBurst) / 100;
       const dmgDpm   = 1 + (baseDmgBoss + 245 + a.combatLinkDpm) / 100;
 
