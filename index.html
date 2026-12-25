@@ -677,6 +677,7 @@
       const addLgStr = fairMode ? Math.max(0, 75 - a.lgStr) : 0;
       const addLgAtt = fairMode ? Math.max(0, 15 - a.lgAtt) : 0;
       const addLgBoss = fairMode ? Math.max(0, 40 - a.lgBoss) : 0;
+      const addLgCrit = fairMode ? Math.max(0, 20 - a.lgCrit) : 0;
       const addLgIed = fairMode ? Math.max(0, 40 - a.lgIed) : 0;
 
       const addBondFd = allBonds ? (a.bondFdAll - a.bondFdOn) : 0;
@@ -696,11 +697,11 @@
       const dmgBurst = 1 + (baseDmgBoss + 302 + a.combatLinkBurst) / 100;
       const dmgDpm   = 1 + (baseDmgBoss + 245 + a.combatLinkDpm) / 100;
 
-      const critM = 1.35 + (a.bossCritClean + 35) / 100;
+      const critM = 1.35 + (a.bossCritClean + addLgCrit + 35) / 100;
       const famM = 1 + (a.famFdOn + addBondFd) / 100;
 
       let iedRem = (1 - a.ied / 100) * (1 - 0.09) * (1 - 0.10) * (1 - 0.15); // 冒險法9% + 死亡標記10% + 核心15%
-      if (addLgIed > 0) iedRem *= (1 - addLgIed / 100) / (1 - a.lgIed / 100);
+      if (addLgIed > 0) iedRem *= (1 - 0.40) / Math.max(0.01, 1 - a.lgIed / 100);
       if (guildIed) iedRem *= 0.70;
       const iedM = Math.max(0.01, 1 - (bossPdr / 100) * iedRem);
 
@@ -711,8 +712,9 @@
       const cpStatR = (4 * (a.str + addLgStr * 9.35) + a.dex) / Math.max(1, 4 * a.str + a.dex);
       const cpAttR  = ((effAttBase - 835) * (1 + (effAttPct - 10) / 100)) / Math.max(1, (a.estAttBase - 835) * (1 + (a.estAttPctOn - 10) / 100));
       const cpDmgR  = (1 + Math.max(0, a.dmg + a.boss - 71 + addLgBoss) / 100) / Math.max(1, 1 + Math.max(0, a.dmg + a.boss - 71) / 100);
+      const cpCritR = (1.35 + (a.cpCritClean + addLgCrit) / 100) / Math.max(1, 1.35 + a.cpCritClean / 100);
       const cpFamR  = (1 + (a.famFdOn + addBondFd) / 100) / (1 + a.famFdOn / 100);
-      const adjCp   = Math.round(a.cp * cpStatR * cpAttR * cpDmgR * cpFamR);
+      const adjCp   = Math.round(a.cp * cpStatR * cpAttR * cpDmgR * cpCritR * cpFamR);
 
       return {
         burst, dpm, effStat, attBurst, attDpm, dmgBurst, dmgDpm, critM, famM, iedM,
